@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             x:Class="ContactsApp.Views.ContactEditPage"
+             Title="{Binding PageTitle}"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="12,0">
+            <Label Grid.Column="1" 
+                   Text="{Binding PageTitle}"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+            <buttons:SfButton Grid.Column="2" 
+                             Text="Save"
+                             Command="{Binding SaveContactCommand}"
+                             BackgroundColor="#2196F3"
+                             TextColor="White"
+                             Padding="16,8"
+                             FontSize="14"
+                             HeightRequest="36"
+                             CornerRadius="18"
+                             IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+        </Grid>
+    </Shell.TitleView>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+
+            <!-- Avatar Section -->
+            <VerticalStackLayout Spacing="16" 
+                                Padding="0,32,0,24" 
+                                HorizontalOptions="Center"
+                                BackgroundColor="{AppThemeBinding Light={Color #FAFAFA}, Dark={Color #2d2d2d}}">
+                <Border 
+                    StrokeShape="RoundRectangle 75"
+                    Stroke="#E0E0E0"
+                    StrokeThickness="0"
+                    HorizontalOptions="Center"
+                    BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1565C0}}">
+
+                    <Grid WidthRequest="150" HeightRequest="150">
+                        <!-- Camera Icon -->
+                        <mi:MauiIcon 
+                            Icon="{mi:Material CameraAlt}"
+                            IconSize="48"
+                            IconColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center"
+                            IsVisible="{Binding ImageUrl, Converter={StaticResource StringNullOrEmptyToBoolConverter}}" />
+
+                        <Image 
+                            Source="{Binding ImageUrl, Converter={StaticResource ImagePathConverter}}"
+                            Aspect="AspectFill"
+                            IsVisible="{Binding ImageUrl, Converter={StaticResource NotNullToBoolConverter}}" />
+                    </Grid>
+                </Border>
+
+                <Label 
+                    Text="{Binding ImageUrl, Converter={StaticResource ImageLabelConverter}}"
+                    FontSize="14"
+                    TextColor="#2196F3"
+                    HorizontalTextAlignment="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding AddPictureCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </VerticalStackLayout>
+
+            
+
+            <!-- Basic Info Section -->
+            <VerticalStackLayout Spacing="0" Padding="0" Margin="0,16,0,1">
+                <Label 
+                    Text="Basic Information"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                    Margin="16,0,16,8" />
+
+                <!-- First Name -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material Person}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding FirstName}"
+                           Placeholder="First name"
+                           FontSize="16"
+                           ReturnType="Next"
+                           BackgroundColor="Transparent" />
+                </Grid>
+                <BoxView HeightRequest="1" 
+                         BackgroundColor="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                         Margin="16,0" />
+
+                <!-- Last Name -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material Person}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding LastName}"
+                           Placeholder="Last name"
+                           FontSize="16"
+                           ReturnType="Next"
+                           BackgroundColor="Transparent" />
+                </Grid>
+                <BoxView HeightRequest="1" 
+                         BackgroundColor="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                         Margin="16,0" />
+
+                <!-- Company -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material Business}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding Company}"
+                           Placeholder="Company"
+                           FontSize="16"
+                           ReturnType="Next"
+                           BackgroundColor="Transparent" />
+                </Grid>
+                <BoxView HeightRequest="1" 
+                         BackgroundColor="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                         Margin="16,0" />
+            </VerticalStackLayout>
+
+            <!-- Phone Section -->
+            <VerticalStackLayout Spacing="0" Padding="0" Margin="0,16,0,1">
+                <Label 
+                    Text="Phone Numbers"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                    Margin="16,0,16,8" />
+
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material Phone}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding PhoneNumber}"
+                           Placeholder="Phone (Mobile)"
+                           Keyboard="Telephone"
+                           FontSize="16"
+                           ReturnType="Done"
+                           BackgroundColor="Transparent" />
+                </Grid>
+                <BoxView HeightRequest="1" 
+                         BackgroundColor="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                         Margin="16,0" />
+            </VerticalStackLayout>
+
+            <!-- Email Section -->
+            <VerticalStackLayout Spacing="0" Padding="0" Margin="0,16,0,1">
+                <Label 
+                    Text="Email Address"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                    Margin="16,0,16,8" />
+
+                <!-- Add Email Button -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}"
+                      IsVisible="{Binding ShowEmailField, Converter={StaticResource InvertedBoolConverter}}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material Email}"
+                                IconSize="20"
+                                IconColor="#2196F3"
+                                VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="Add email"
+                           FontSize="16"
+                           TextColor="#2196F3"
+                           VerticalOptions="Center" />
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleEmailFieldCommand}" />
+                    </Grid.GestureRecognizers>
+                </Grid>
+
+                <!-- Email Input -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}"
+                      IsVisible="{Binding ShowEmailField}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material Email}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Text="{Binding Email}"
+                           Placeholder="Email"
+                           Keyboard="Email"
+                           FontSize="16"
+                           BackgroundColor="Transparent" />
+                </Grid>
+                <BoxView HeightRequest="1" 
+                         BackgroundColor="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                         Margin="16,0" />
+            </VerticalStackLayout>
+
+            <!-- Birthday Section -->
+            <VerticalStackLayout Spacing="0" Padding="0" Margin="0,16,0,1">
+                <Label 
+                    Text="Important Dates"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                    Margin="16,0,16,8" />
+
+                <!-- Add Birthday Button -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}"
+                      IsVisible="{Binding ShowBirthdayField, Converter={StaticResource InvertedBoolConverter}}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material CalendarToday}"
+                                IconSize="20"
+                                IconColor="#2196F3"
+                                VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="Add birthday"
+                           FontSize="16"
+                           TextColor="#2196F3"
+                           VerticalOptions="Center" />
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleBirthdayFieldCommand}" />
+                    </Grid.GestureRecognizers>
+                </Grid>
+
+                <!-- Birthday Input -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}"
+                      IsVisible="{Binding ShowBirthdayField}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material CalendarToday}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                VerticalOptions="Center" />
+                    <DatePicker Grid.Column="1"
+                                Date="{Binding Birthday, Converter={StaticResource ToDateConverter}}"
+                                Format="dd/MM/yyyy"
+                                FontSize="16" />
+                </Grid>
+                <BoxView HeightRequest="1" 
+                         BackgroundColor="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                         Margin="16,0" />
+            </VerticalStackLayout>
+
+            <!-- Address Section -->
+            <VerticalStackLayout Spacing="0" Padding="0" Margin="0,16,0,1">
+                <Label 
+                    Text="Address"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                    Margin="16,0,16,8" />
+
+                <!-- Add Address Button -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}"
+                      IsVisible="{Binding ShowAddressField, Converter={StaticResource InvertedBoolConverter}}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material LocationOn}"
+                                IconSize="20"
+                                IconColor="#2196F3"
+                                VerticalOptions="Center" />
+                    <Label Grid.Column="1"
+                           Text="Add address"
+                           FontSize="16"
+                           TextColor="#2196F3"
+                           VerticalOptions="Center" />
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleAddressFieldCommand}" />
+                    </Grid.GestureRecognizers>
+                </Grid>
+
+                <!-- Address Input -->
+                <Grid Padding="16,12" 
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="12"
+                      BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}"
+                      IsVisible="{Binding ShowAddressField}">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material LocationOn}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                VerticalOptions="Start"
+                                Margin="0,8,0,0" />
+                    <Editor Grid.Column="1"
+                            Text="{Binding Address}"
+                            Placeholder="Address"
+                            FontSize="16"
+                            HeightRequest="80"
+                            BackgroundColor="Transparent" />
+                </Grid>
+                <BoxView HeightRequest="1" 
+                         BackgroundColor="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                         Margin="16,0" />
+            </VerticalStackLayout>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator 
+                IsRunning="{Binding IsBusy}"
+                IsVisible="{Binding IsBusy}"
+                Color="#2196F3"
+                Margin="0,32,0,32"
+                HorizontalOptions="Center" />
+
+            <BoxView HeightRequest="32" BackgroundColor="Transparent" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

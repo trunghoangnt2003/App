@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="ContactsApp.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:ContactsApp"
+    xmlns:views="clr-namespace:ContactsApp.Views"
+    xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+    Title="ContactsApp"
+    Shell.TabBarIsVisible="True">
+
+    <!-- Bottom Tab Bar -->
+    <TabBar>
+        <!-- Utilities Tab -->
+        <Tab Title="Utilities" Route="utilities">
+            <Tab.Icon>
+                <FileImageSource File="utilities_icon.svg" />
+            </Tab.Icon>
+            <ShellContent
+                ContentTemplate="{DataTemplate views:UtilitiesPage}"
+                Route="utilitiespage" />
+        </Tab>
+        <!-- Contacts Tab -->
+        <Tab Title="Contacts" Route="home">
+            <Tab.Icon>
+                <FileImageSource File="contacts_icon.svg" />
+            </Tab.Icon>
+            <ShellContent
+                ContentTemplate="{DataTemplate views:ContactListPage}"
+                Route="contactlist" />
+        </Tab>
+
+        <!-- Profile Tab -->
+        <Tab Title="Profile" Route="profile">
+            <Tab.Icon>
+                <FileImageSource File="profile_icon.svg" />
+            </Tab.Icon>
+            <ShellContent
+                ContentTemplate="{DataTemplate views:ProfilePage}"
+                Route="profilepage" />
+        </Tab>
+    </TabBar>
+
+</Shell>

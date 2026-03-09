@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             xmlns:models="clr-namespace:ContactsApp.Models"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             x:Class="ContactsApp.Views.SudokuGamePage"
+             x:DataType="vm:SudokuGameViewModel"
+             Title="Sudoku"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16">
+        
+        <!-- Header -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,*" Margin="0,0,0,16">
+            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                <Label Text="{Binding Difficulty}" FontSize="16" FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                <Label Text="{Binding ElapsedTime}" FontSize="14"
+                       TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+            </VerticalStackLayout>
+
+            <Button Grid.Column="1" Text="New Game" Command="{Binding ShowDifficultyPickerCommand}"
+                   BackgroundColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+                   TextColor="White" CornerRadius="8" Padding="16,8" />
+
+            <VerticalStackLayout Grid.Column="2" Spacing="4" HorizontalOptions="End">
+                <HorizontalStackLayout Spacing="4">
+                    <mi:MauiIcon Icon="{mi:Material Error}" IconSize="16" IconColor="#F44336" />
+                    <Label Text="{Binding Mistakes, StringFormat='Mistakes: {0}'}" FontSize="14"
+                           TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Sudoku Grid -->
+        <Border Grid.Row="1" StrokeShape="RoundRectangle 8"
+               Stroke="{AppThemeBinding Light={Color #333}, Dark={Color #666}}"
+               StrokeThickness="3"
+               BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+               Padding="4"
+               HorizontalOptions="Center"
+               VerticalOptions="Center">
+            
+            <CollectionView ItemsSource="{Binding Cells}"
+                           SelectionMode="None"
+                           HeightRequest="360"
+                           WidthRequest="360">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical"
+                                    Span="9"
+                                    HorizontalItemSpacing="0"
+                                    VerticalItemSpacing="0" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:SudokuCell">
+                        <Border StrokeThickness="0.5"
+                               Stroke="{AppThemeBinding Light={Color #CCC}, Dark={Color #555}}"
+                               WidthRequest="40"
+                               HeightRequest="40">
+
+                            <Border.Background>
+                                <SolidColorBrush Color="{Binding IsConflict, Converter={StaticResource BoolToColorConverter}, ConverterParameter='#FFCDD2|White'}" />
+                            </Border.Background>
+
+                            <!-- Triggers for border highlighting -->
+                            <Border.Triggers>
+                                <!-- Conflict cells: Red border -->
+                                <DataTrigger TargetType="Border" Binding="{Binding IsConflict}" Value="True">
+                                    <Setter Property="Stroke" Value="#F44336" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+
+                                <!-- Highlighted cells: Light blue border -->
+                                <DataTrigger TargetType="Border" Binding="{Binding IsHighlighted}" Value="True">
+                                    <Setter Property="Stroke" Value="#64B5F6" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+
+                                <!-- Selected cell: Bold blue border (highest priority) -->
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="Stroke" Value="#2196F3" />
+                                    <Setter Property="StrokeThickness" Value="3" />
+                                </DataTrigger>
+                            </Border.Triggers>
+
+                            <Grid>
+                                <!-- Cell value -->
+                                <Label Text="{Binding Value, Converter={StaticResource SudokuCellValueConverter}}"
+                                      FontSize="20"
+                                      FontAttributes="{Binding IsGiven, Converter={StaticResource BoolToFontAttributesConverter}}"
+                                      TextColor="{Binding IsGiven, Converter={StaticResource BoolToColorConverter}, ConverterParameter='Black|#2196F3'}"
+                                      HorizontalOptions="Center"
+                                      VerticalOptions="Center"
+                                      IsVisible="{Binding Value, Converter={StaticResource IntToVisibilityConverter}}" />
+
+                                <!-- Notes -->
+                                <Label Text="{Binding Notes}"
+                                      FontSize="8"
+                                      HorizontalOptions="Center"
+                                      VerticalOptions="Center"
+                                      LineBreakMode="WordWrap"
+                                      MaxLines="3"
+                                      TextColor="#999"
+                                      IsVisible="{Binding Value, Converter={StaticResource IsZeroConverter}}" />
+                            </Grid>
+
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SudokuGameViewModel}}, Path=SelectCellCommand}"
+                                                     CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Border>
+
+        <!-- Keypad -->
+        <Grid Grid.Row="2" RowDefinitions="Auto,Auto" Margin="0,16,0,0">
+            <!-- Number buttons -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*,*,*,*,*,*" ColumnSpacing="4" RowSpacing="4">
+                <Button Grid.Column="0" Text="1" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>1</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+
+                <Button Grid.Column="1" Text="2" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>2</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+
+                <Button Grid.Column="2" Text="3" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>3</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+
+                <Button Grid.Column="3" Text="4" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>4</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+
+                <Button Grid.Column="4" Text="5" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>5</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+
+                <Button Grid.Column="5" Text="6" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>6</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+
+                <Button Grid.Column="6" Text="7" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>7</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+
+                <Button Grid.Column="7" Text="8" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>8</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+
+                <Button Grid.Column="8" Text="9" Command="{Binding InputNumberCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1E88E5}}"
+                       TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                       FontSize="20" FontAttributes="Bold" HeightRequest="50">
+                    <Button.CommandParameter>
+                        <x:Int32>9</x:Int32>
+                    </Button.CommandParameter>
+                </Button>
+            </Grid>
+
+            <!-- Action buttons -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="8" Margin="0,8,0,0">
+                <Button Grid.Column="0" Command="{Binding EraseCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #FFF3E0}, Dark={Color #F57C00}}"
+                       TextColor="{AppThemeBinding Light={Color #F57C00}, Dark={Color White}}"
+                       HeightRequest="50"
+                        Text="Erase"
+                        >
+                    
+                </Button>
+
+                <Button Grid.Column="1" Text="{Binding IsNoteMode, Converter={StaticResource BoolToNoteModeTextConverter}}"
+                       Command="{Binding ToggleNoteModeCommand}"
+                       BackgroundColor="{Binding IsNoteMode, Converter={StaticResource BoolToColorConverter}, ConverterParameter='#4CAF50|Transparent'}"
+                       TextColor="{Binding IsNoteMode, Converter={StaticResource BoolToColorConverter}, ConverterParameter='White|#4CAF50'}"
+                       BorderColor="#4CAF50" BorderWidth="2"
+                       HeightRequest="50" />
+
+                <Button Text="Hint" Grid.Column="2" Command="{Binding HintCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #E8F5E9}, Dark={Color #388E3C}}"
+                       TextColor="{AppThemeBinding Light={Color #388E3C}, Dark={Color White}}"
+                       HeightRequest="50">
+                       
+                </Button>
+            </Grid>
+        </Grid>
+
+    </Grid>
+</ContentPage>

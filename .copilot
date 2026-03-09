@@ -1,0 +1,589 @@
+# ContactsApp - Coding Standards & Guidelines
+# Created: 2026-02-24
+# Version: 1.0
+
+## 🏗️ Architecture Overview
+This project follows **MVVM + Clean Architecture** pattern with the following layers:
+- **Models**: Entity definitions and DTOs
+- **Repositories**: Data access layer (Realm Database)
+- **Services**: Business logic layer
+- **ViewModels**: MVVM presentation logic
+- **Views**: XAML UI pages
+
+---
+
+## 📝 Naming Conventions
+
+### Classes & Types
+- Use **PascalCase** for all class names
+- Suffix interfaces with "I" (e.g., `IContactService`, `IContactRepository`)
+- Suffix ViewModels with "ViewModel" (e.g., `ContactListViewModel`)
+- Suffix Pages with "Page" (e.g., `ContactListPage`)
+- Example: `public class ContactService : IContactService`
+
+### Properties & Fields
+- Use **PascalCase** for public properties
+- Use **camelCase** with underscore for private fields (e.g., `_contactService`)
+- Observable properties should be marked with `[ObservableProperty]` attribute
+- Example:
+  ```csharp
+  [ObservableProperty]
+  private Contact? contact;
+  
+  private readonly IContactService _contactService;
+  ```
+
+### Methods
+- Use **PascalCase** for all methods
+- Async methods should end with "Async" (e.g., `LoadContactsAsync()`)
+- Command methods should use RelayCommand pattern
+- Example:
+  ```csharp
+  [RelayCommand]
+  public async Task LoadContactsAsync() { }
+  
+  private async Task DeleteAsync() { }
+  ```
+
+### Variables & Parameters
+- Use **camelCase** for local variables and parameters
+- Example: `string phoneNumber`, `var contactList`
+
+---
+
+## 🗂️ Project Structure
+
+```
+ContactsApp/
+├── Models/
+│   ├── Contact.cs              # Realm entity
+│   └── ContactRequest.cs       # DTO for API/UI
+│
+├── Repositories/
+│   ├── Interfaces/
+│   │   └── IContactRepository.cs
+│   ├── ContactRepository.cs    # Implementation
+│   └── RealmDatabase.cs        # DB initialization
+│
+├── Services/
+│   ├── Interfaces/
+│   │   └── IContactService.cs
+│   └── ContactService.cs       # Business logic
+│
+├── ViewModels/
+│   ├── Base/
+│   │   └── BaseViewModel.cs    # Base class for all VMs
+│   ├── ContactListViewModel.cs
+│   ├── ContactDetailViewModel.cs
+│   └── ContactEditViewModel.cs
+│
+├── Views/
+│   ├── ContactListPage.xaml    # List view
+│   ├── ContactListPage.xaml.cs
+│   ├── ContactDetailPage.xaml  # Detail view
+│   ├── ContactDetailPage.xaml.cs
+│   ├── ContactEditPage.xaml    # Add/Edit form
+│   └── ContactEditPage.xaml.cs
+│
+├── Converters/
+│   └── ValueConverters.cs      # XAML value converters
+│
+├── Resources/
+│   └── Styles/
+│       ├── Colors.xaml
+│       └── Styles.xaml
+│
+├── MauiProgram.cs             # DI configuration
+├── App.xaml                   # App resources
+└── AppShell.xaml              # Navigation routes
+```
+
+---
+
+## 🗄️ Models & Entities
+
+### Entity (Realm Model)
+- Must inherit from `IRealmObject` for Realm database
+- Use `[PrimaryKey]` attribute for ID field
+- Use `[MapTo("fieldName")]` for database field mapping
+- Include timestamps: `CreatedDate`, `UpdatedDate`
+- Example:
+  ```csharp
+  public class Contact : IRealmObject
+  {
+      [PrimaryKey]
+      [MapTo("_id")]
+      public ObjectId Id { get; set; } = ObjectId.GenerateNewId();
+      
+      [MapTo("firstName")]
+      public string FirstName { get; set; } = string.Empty;
+      
+      [MapTo("createdDate")]
+      public DateTimeOffset CreatedDate { get; set; } = DateTimeOffset.Now;
+  }
+  ```
+
+### DTO (Data Transfer Objects)
+- Used for API requests/responses
+- Include validation methods
+- Keep separate from Entity models
+- Example:
+  ```csharp
+  public class ContactRequest
+  {
+      public string FirstName { get; set; } = string.Empty;
+      public bool IsValid => !string.IsNullOrWhiteSpace(FirstName);
+      public List<string> GetValidationErrors() { /* ... */ }
+  }
+  ```
+
+---
+
+## 📚 Repository Layer Rules
+
+### Interface Definition
+- Define all CRUD operations in interface
+- Use **async Task** pattern for all database operations
+- Include search, validation, and utility methods
+- Example:
+  ```csharp
+  public interface IContactRepository
+  {
+      Task<List<Contact>> GetAllAsync();
+      Task<Contact?> GetByIdAsync(string id);
+      Task<Contact> CreateAsync(ContactRequest request);
+      Task<bool> DeleteAsync(string id);
+      Task<bool> PhoneNumberExistsAsync(string phoneNumber);
+  }
+  ```
+
+### Implementation
+- Use Realm database for data persistence
+- All write operations must use `_realm.Write(() => { ... })` transaction
+- Implement **error handling** with try-catch
+- Query optimization: use LINQ efficiently
+- Use **ObjectId** for primary keys
+- Example:
+  ```csharp
+  public async Task<Contact> CreateAsync(ContactRequest request)
+  {
+      return await Task.Run(() =>
+      {
+          var contact = new Contact { /* ... */ };
+          _realm.Write(() => _realm.Add(contact));
+          return contact;
+      });
+  }
+  ```
+
+### Realm Best Practices
+- Always work with Realm instance via `RealmDatabase.GetRealm()`
+- Wrap write operations in `Write()` transaction
+- Close Realm properly (singleton pattern in `RealmDatabase.cs`)
+- Use `Task.Run()` to offload database operations from UI thread
+- Handle `MongoDB.Bson.ObjectId` carefully when parsing from strings
+
+---
+
+## 🎯 Service Layer Rules
+
+### Interface Definition
+- Define public API for business logic
+- Include validation and error handling in signature
+- Return tuples with success indicator and errors
+- Example:
+  ```csharp
+  public interface IContactService
+  {
+      Task<(bool Success, Contact? Data, List<string> Errors)> AddContactAsync(ContactRequest request);
+      Task<List<Contact>> GetAllContactsAsync();
+  }
+  ```
+
+### Implementation
+- Validate all inputs before processing
+- Call Repository layer for data access
+- Include logging for debugging (use `ILogger<T>`)
+- Handle exceptions gracefully
+- Transform data between Entity and DTO layers
+- Example:
+  ```csharp
+  public async Task<(bool Success, Contact? Data, List<string> Errors)> AddContactAsync(ContactRequest request)
+  {
+      var errors = request.GetValidationErrors();
+      if (errors.Any())
+          return (false, null, errors);
+      
+      try
+      {
+          var contact = await _repository.CreateAsync(request);
+          _logger?.LogInformation("Contact created: {ContactId}", contact.Id);
+          return (true, contact, new List<string>());
+      }
+      catch (Exception ex)
+      {
+          _logger?.LogError(ex, "Error creating contact");
+          return (false, null, new List<string> { ex.Message });
+      }
+  }
+  ```
+
+### Service Characteristics
+- **Stateless**: No state should be stored in service
+- **Single Responsibility**: Each service handles one domain
+- **Dependency Injection**: Accept dependencies via constructor
+- **Async/Await**: All I/O operations must be async
+- **Validation**: Always validate inputs
+- **Error Handling**: Use try-catch with logging
+- **Logging**: Log important operations and errors
+
+---
+
+## 🎨 ViewModel Layer Rules
+
+### Base ViewModel
+- All ViewModels must inherit from `BaseViewModel`
+- Use `CommunityToolkit.Mvvm` for `[ObservableProperty]` and `[RelayCommand]`
+- Implement `INotifyPropertyChanged` via `ObservableObject`
+- Example:
+  ```csharp
+  public class ContactListViewModel : BaseViewModel
+  {
+      [ObservableProperty]
+      private ObservableCollection<Contact> contacts = new();
+      
+      [RelayCommand]
+      public async Task LoadContactsAsync() { }
+  }
+  ```
+
+### Observable Properties
+- Use `[ObservableProperty]` attribute from CommunityToolkit.Mvvm
+- Auto-generates backing field and property
+- Naming: Private backing field, public property accessible via binding
+- Example:
+  ```csharp
+  [ObservableProperty]
+  private bool isLoading;  // Generates IsLoading property
+  ```
+
+### Commands
+- Use `[RelayCommand]` attribute for command methods
+- Always async (Task or Task<T> return type)
+- Command methods are auto-generated from method names
+- Include error handling and UI state management
+- Example:
+  ```csharp
+  [RelayCommand]
+  public async Task DeleteContactAsync(Contact? contact)
+  {
+      try
+      {
+          IsBusy = true;
+          await _service.DeleteAsync(contact.Id);
+      }
+      catch (Exception ex)
+      {
+          ShowError(ex.Message);
+      }
+      finally
+      {
+          IsBusy = false;
+      }
+  }
+  ```
+
+### ViewModel State Management
+- Maintain `IsLoading`, `IsBusy`, `Error` states in BaseViewModel
+- Use `ClearError()` and `ShowError()` helper methods
+- Implement `InitializeAsync()` for loading initial data
+- Implement `Cleanup()` for resource cleanup
+- Use `[QueryProperty]` for navigation parameter binding
+- Example:
+  ```csharp
+  [QueryProperty(nameof(ContactId), "id")]
+  public partial class ContactDetailViewModel : BaseViewModel
+  {
+      [ObservableProperty]
+      private string contactId = string.Empty;
+      
+      partial void OnContactIdChanged(string value)
+      {
+          if (!string.IsNullOrEmpty(value))
+              _ = LoadContactAsync();
+      }
+  }
+  ```
+
+### ViewModel Responsibilities
+- **Data Binding**: Expose properties for XAML binding
+- **Command Handling**: Handle user interactions via RelayCommand
+- **State Management**: Track Loading/Error states
+- **Navigation**: Call `Shell.Current.GoToAsync()`
+- **Validation**: Validate user input before service calls
+- **Error Display**: Show user-friendly error messages
+
+---
+
+## 🎨 XAML & UI Rules
+
+### View Files
+- Create separate `.xaml` and `.xaml.cs` files for each page
+- Set `BindingContext` in code-behind constructor
+- Call `InitializeAsync()` in `OnAppearing()`
+- Call `Cleanup()` in `OnDisappearing()`
+- Example:
+  ```csharp
+  public partial class ContactListPage : ContentPage
+  {
+      public ContactListPage(ContactListViewModel viewModel)
+      {
+          InitializeComponent();
+          BindingContext = viewModel;  // Set binding context
+      }
+      
+      protected override async void OnAppearing()
+      {
+          base.OnAppearing();
+          if (BindingContext is ContactListViewModel vm)
+              await vm.InitializeAsync();
+      }
+  }
+  ```
+
+### Syncfusion Components
+- Use `SfListView` for displaying contact lists
+- Use `SfButton` for styled buttons
+- Use `SfTextInputLayout` for text input fields
+- Use `SfCard` for contact info display
+- Include Material Design styling
+- Example:
+  ```xaml
+  <syncfusion:SfListView 
+      ItemsSource="{Binding Contacts}"
+      SelectionMode="Single">
+      <syncfusion:SfListView.ItemTemplate>
+          <DataTemplate>
+              <VerticalStackLayout Padding="12" Spacing="4">
+                  <!-- Item content -->
+              </VerticalStackLayout>
+          </DataTemplate>
+      </syncfusion:SfListView.ItemTemplate>
+  </syncfusion:SfListView>
+  ```
+
+### Data Binding
+- Always use Binding for dynamic content (not hardcoded)
+- Use `StringFormat` for formatting dates/numbers
+- Use Converters for complex binding logic
+- Use `Converter` attribute for value transformation
+- Example:
+  ```xaml
+  <Label Text="{Binding Contact.FullName}" />
+  <Label Text="{Binding Contact.CreatedDate, StringFormat='{0:dd/MM/yyyy}'}" />
+  <ActivityIndicator IsRunning="{Binding IsLoading}" />
+  ```
+
+### Styling & Colors
+- Use `AppThemeBinding` for light/dark mode support
+- Color scheme: Blue (#2196F3), Green (#4CAF50), Red (#F44336), Orange (#FF9800)
+- Use consistent padding: 12px standard, 16px for large spacing
+- Use CornerRadius 8px for modern rounded corners
+- Example:
+  ```xaml
+  <Label BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}" />
+  ```
+
+### Converters
+- Create XAML value converters for complex transformations
+- Register converters in `App.xaml` resources
+- Common converters: `InvertedBoolConverter`, `NotNullToBoolConverter`, `ToDateConverter`
+- Example:
+  ```xaml
+  <ActivityIndicator IsVisible="{Binding IsLoading, Converter={StaticResource InvertedBoolConverter}}" />
+  ```
+
+---
+
+## 🔌 Dependency Injection (DI) Configuration
+
+### MauiProgram.cs
+- Register all Services, Repositories, ViewModels, Pages in DI container
+- Use Singleton for ViewModels, Pages, Services
+- Register Syncfusion before building
+- Example:
+  ```csharp
+  public static MauiApp CreateMauiApp()
+  {
+      var builder = MauiApp.CreateBuilder();
+      builder
+          .UseMauiApp<App>()
+          .UseSyncfusion()  // Important!
+          .ConfigureFonts(fonts => { /* ... */ });
+      
+      // Register Dependencies
+      builder.Services.AddSingleton<IContactRepository, ContactRepository>();
+      builder.Services.AddSingleton<IContactService, ContactService>();
+      builder.Services.AddSingleton<ContactListViewModel>();
+      builder.Services.AddSingleton<ContactListPage>();
+      
+      return builder.Build();
+  }
+  ```
+
+---
+
+## 🧪 Testing & Error Handling
+
+### Error Handling
+- Always use try-catch in ViewModel commands
+- Always use try-catch in Service methods
+- Log errors with `ILogger<T>`
+- Show user-friendly error messages
+- Example:
+  ```csharp
+  try
+  {
+      IsLoading = true;
+      var contacts = await _service.GetAllContactsAsync();
+  }
+  catch (Exception ex)
+  {
+      _logger?.LogError(ex, "Error loading contacts");
+      ShowError("Lỗi khi tải danh bạ");
+  }
+  finally
+  {
+      IsLoading = false;
+  }
+  ```
+
+### Logging
+- Inject `ILogger<T>` in Services and ViewModels (optional)
+- Use appropriate log levels: Information, Warning, Error
+- Log state changes and important operations
+- Example:
+  ```csharp
+  _logger?.LogInformation("Loading contacts for user");
+  _logger?.LogWarning("Contact not found: {ContactId}", id);
+  _logger?.LogError(ex, "Error saving contact");
+  ```
+
+---
+
+## 📱 Android-Specific Guidelines
+
+### Target Platforms
+- Primary: Android (net10.0-android)
+- Also supports: iOS, MacCatalyst, Windows
+- Android minimum API level: 21 (Android 5.0)
+
+### Android UI Patterns
+- Use Material Design 3 principles
+- Floating Action Button (FAB) for primary actions
+- Swipe to delete for list items
+- Bottom navigation for main sections
+- Cards for grouped information
+
+### Android-Specific Features
+- Use `PhoneDialer` for making calls
+- Use `Sms` for sending SMS messages
+- Request permissions in `AndroidManifest.xml`
+- Handle back button in navigation
+
+---
+
+## 🔄 Navigation Rules
+
+### Shell Navigation
+- Define routes in `AppShell.xaml`
+- Use `Shell.Current.GoToAsync()` for navigation
+- Pass query parameters: `?id={id}&name={name}`
+- Use relative navigation: `..` for back
+- Example:
+  ```csharp
+  // Navigate with parameter
+  await Shell.Current.GoToAsync($"contactdetail?id={contact.Id}");
+  
+  // Navigate back
+  await Shell.Current.GoToAsync("..");
+  ```
+
+### ViewModel Navigation
+- Navigation should happen in ViewModel, not code-behind
+- Use RelayCommand for navigation triggers
+- Handle navigation errors gracefully
+- Example:
+  ```csharp
+  [RelayCommand]
+  public async Task SelectContactAsync(Contact? contact)
+  {
+      if (contact == null) return;
+      await Shell.Current.GoToAsync($"contactdetail?id={contact.Id}");
+  }
+  ```
+
+---
+
+## 📦 NuGet Packages Used
+
+- **Realm** (v20.1.0) - Database
+- **Syncfusion.Maui.Core** (v28.1.33) - UI Components
+- **Syncfusion.Maui.ListView** (v28.1.33) - List View
+- **Syncfusion.Maui.TextInputLayout** (v28.1.33) - Text Input
+- **Syncfusion.Maui.Buttons** (v28.1.33) - Buttons
+- **Syncfusion.Maui.Cards** (v28.1.33) - Cards
+- **CommunityToolkit.Mvvm** (v8.3.2) - MVVM Helpers
+
+---
+
+## 🚀 Best Practices Summary
+
+✅ **DO:**
+- Use async/await for all I/O operations
+- Validate inputs at Service layer
+- Log important operations and errors
+- Use dependency injection
+- Separate concerns: Models, Repositories, Services, ViewModels, Views
+- Use MVVM pattern consistently
+- Handle errors gracefully with user-friendly messages
+- Use Material Design styling
+- Write clean, readable code with comments
+
+❌ **DON'T:**
+- Block UI thread with long operations
+- Hardcode strings (use resources/localization)
+- Mix business logic with UI code
+- Create circular dependencies
+- Ignore exceptions
+- Use synchronous database operations
+- Repeat code (use helper methods/base classes)
+- Make ViewModels aware of Views
+- Directly access UI elements from ViewModel
+
+---
+
+## 📝 Code Comments Template
+
+```csharp
+/// <summary>
+/// Brief description of what this class/method does
+/// </summary>
+public class ExampleClass
+{
+    /// <summary>
+    /// Description of method purpose and parameters
+    /// </summary>
+    public async Task ExampleMethodAsync()
+    {
+        // Implementation comment if needed
+    }
+}
+```
+
+---
+
+**Last Updated:** 2026-02-24
+**Version:** 1.0
+**Author:** ContactsApp Development Team
+

@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:models="clr-namespace:ContactsApp.Models"
+             x:Class="ContactsApp.Views.ContactListPage"
+             Title="Contacts"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <Grid RowDefinitions="Auto,Auto,*" Padding="0">
+        <!-- Search Bar -->
+        <Border Grid.Row="0"
+                Padding="16,12"
+                BackgroundColor="{AppThemeBinding Light={Color #F8F8F8}, Dark={Color #2d2d2d}}"
+                StrokeThickness="0">
+            <Border 
+                Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                StrokeThickness="1"
+                BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #3d3d3d}}"
+                Padding="12,8"
+                StrokeShape="RoundRectangle 8">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <mi:MauiIcon Grid.Column="0"
+                                Icon="{mi:Material Search}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                VerticalOptions="Center" />
+                    <Entry 
+                        Grid.Column="1"
+                        x:Name="SearchEntry"
+                        Placeholder="Search"
+                        PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #AAA}}"
+                        Text="{Binding SearchQuery}"
+                        ClearButtonVisibility="WhileEditing"
+                        BackgroundColor="Transparent"
+                        FontSize="16"
+                        VerticalTextAlignment="Center" />
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- Contact Count --><!--
+        <Label Grid.Row="1"
+               Padding="16,8"
+               BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+            <Label.FormattedText>
+                <FormattedString>
+                    <Span Text="{Binding Contacts.Count}" 
+                          FontAttributes="Bold"
+                          FontSize="14"
+                          TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                    <Span Text=" contacts" 
+                          FontSize="14"
+                          TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                </FormattedString>
+            </Label.FormattedText>
+        </Label>-->
+
+        <!-- Content -->
+        <Grid Grid.Row="2">
+            <!-- Empty State -->
+            <VerticalStackLayout 
+                IsVisible="{Binding HasContacts, Converter={StaticResource InvertedBoolConverter}}"
+                VerticalOptions="Center"
+                HorizontalOptions="Center"
+                Spacing="16">
+                <mi:MauiIcon 
+                    Icon="{mi:Material ContactPhone}"
+                    IconSize="64"
+                    IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                    HorizontalOptions="Center" />
+                <Label 
+                    Text="No contacts"
+                    FontSize="18"
+                    FontAttributes="Bold"
+                    HorizontalTextAlignment="Center" />
+                <Label 
+                    Text="Tap + to add a new contact"
+                    FontSize="14"
+                    TextColor="{AppThemeBinding Light={Color Gray}, Dark={Color LightGray}}"
+                    HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <!-- Grouped CollectionView -->
+            <RefreshView 
+                IsVisible="{Binding HasContacts}"
+                Command="{Binding RefreshCommand}"
+                IsRefreshing="{Binding IsRefreshing}">
+                <CollectionView
+                    x:Name="ContactsCollectionView"
+                    ItemsSource="{Binding GroupedContacts}"
+                    SelectionMode="Single"
+                    SelectionChanged="OnContactSelected"
+                    
+                    IsGrouped="True"
+                    RemainingItemsThreshold="5"
+                    RemainingItemsThresholdReachedCommand="{Binding LoadMoreContactsCommand}">
+
+                    <!-- Group Header Template -->
+                    <CollectionView.GroupHeaderTemplate>
+                        <DataTemplate>
+                            <Grid Padding="24,8,16,8" 
+                                  HeightRequest="40"
+                                  BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}">
+                                <Label 
+                                    Text="{Binding Key}"
+                                    FontSize="14"
+                                    FontAttributes="Bold"
+                                    TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                    VerticalTextAlignment="Center" 
+                                    HorizontalTextAlignment="Start"/>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.GroupHeaderTemplate>
+
+                    <!-- Item Template -->
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:ContactModel">
+                            <Grid Padding="16,12" 
+                                  ColumnDefinitions="52,*,Auto" 
+                                  ColumnSpacing="12"
+                                  BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+                                <!-- Avatar -->
+                                <Border Grid.Column="0"
+                                        StrokeShape="RoundRectangle 26"
+                                        StrokeThickness="0"
+                                        BackgroundColor="#E3F2FD"
+                                        WidthRequest="52"
+                                        HeightRequest="52"
+                                        Padding="0">
+
+                                    <Grid>
+                                        <Label
+                                            Text="{Binding FirstName, Converter={StaticResource NameLabelConverter}}"
+                                            FontSize="20"
+                                            FontAttributes="Bold"
+                                            TextColor="#1976D2"
+                                            HorizontalTextAlignment="Center"
+                                            VerticalTextAlignment="Center"
+                                            IsVisible="{Binding ImageUrl, Converter={StaticResource StringNullOrEmptyToBoolConverter}}" />
+
+                                        <Image
+                                            Source="{Binding ImageUrl, Converter={StaticResource ImagePathConverter}}"
+                                            Aspect="AspectFill"
+                                            IsVisible="{Binding ImageUrl, Converter={StaticResource StringNullOrEmptyToBoolConverter}}" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Contact Info -->
+                                <VerticalStackLayout Grid.Column="1" 
+                                                     Spacing="4"
+                                                     VerticalOptions="Center">
+                                    <Label 
+                                        Text="{Binding FullName}"
+                                        FontSize="16"
+                                        FontAttributes="Bold"
+                                        TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                                    <Label 
+                                        Text="{Binding PhoneNumber}"
+                                        FontSize="13"
+                                        TextColor="{AppThemeBinding Light={Color #666666}, Dark={Color #AAAAAA}}" />
+                                </VerticalStackLayout>
+
+                                <!-- More Options -->
+                                <mi:MauiIcon 
+                                    Grid.Column="2"
+                                    Icon="{mi:Material MoreVert}"
+                                    IconSize="24"
+                                    IconColor="#999999"
+                                    VerticalOptions="Center"
+                                    HorizontalOptions="Center" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+
+                    <!-- Footer: Loading More Indicator -->
+                    <CollectionView.Footer>
+                        <Grid Padding="16" HeightRequest="60">
+                            <ActivityIndicator
+                                IsRunning="{Binding IsLoadingMore}"
+                                IsVisible="{Binding IsLoadingMore}"
+                                Color="#2196F3"
+                                VerticalOptions="Center"
+                                HorizontalOptions="Center" />
+                        </Grid>
+                    </CollectionView.Footer>
+                </CollectionView>
+            </RefreshView>
+        </Grid>
+
+        <!-- Floating Action Button -->
+        <Border 
+            Grid.Row="2"
+            StrokeShape="RoundRectangle 28"
+            BackgroundColor="#6750A4"
+            WidthRequest="56"
+            HeightRequest="56"
+            Margin="0,0,16,16"
+            VerticalOptions="End"
+            HorizontalOptions="End"
+            StrokeThickness="0">
+            <mi:MauiIcon 
+                Icon="{mi:Material Add}"
+                IconSize="32"
+                IconColor="White"
+                HorizontalOptions="Center"
+                VerticalOptions="Center" />
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding AddContactCommand}" />
+            </Border.GestureRecognizers>
+            <Border.Shadow>
+                <Shadow Brush="Black"
+                        Opacity="0.3"
+                        Radius="8"
+                        Offset="0,4" />
+            </Border.Shadow>
+        </Border>
+
+        <!-- Loading Indicator -->
+        <ActivityIndicator
+            Grid.Row="2"
+            IsRunning="{Binding IsLoading}"
+            IsVisible="{Binding IsLoading}"
+            Color="#2196F3"
+            VerticalOptions="Center"
+            HorizontalOptions="Center" />
+
+        <!-- Error Message -->
+        <Frame 
+            Grid.Row="2"
+            IsVisible="{Binding HasError}"
+            Padding="12"
+            Margin="16,16,16,16"
+            VerticalOptions="Start"
+            BackgroundColor="#FFCDD2"
+            BorderColor="#F44336">
+            <Label 
+                Text="{Binding Error}"
+                TextColor="#B71C1C"
+                FontSize="13" />
+        </Frame>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             x:Class="ContactsApp.Views.UtilitiesPage"
+             x:DataType="vm:UtilitiesViewModel"
+             Title="Utilities"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            
+            <!-- Reminders Card -->
+            <Border StrokeShape="RoundRectangle 12"
+                   Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                   BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                   Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0"
+                           StrokeShape="RoundRectangle 12"
+                           Stroke="Transparent"
+                           BackgroundColor="#9C27B0"
+                           WidthRequest="56"
+                           HeightRequest="56"
+                           Padding="12">
+                        <mi:MauiIcon Icon="{mi:Material Notifications}"
+                                    IconColor="White"
+                                    IconSize="32"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                    </Border>
+                    
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                        <Label Text="Reminders"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                        <Label Text="Manage your reminders"
+                              FontSize="14"
+                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                    </VerticalStackLayout>
+                    
+                    <mi:MauiIcon Grid.Column="2"
+                                Icon="{mi:Material ChevronRight}"
+                                IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                IconSize="24"
+                                VerticalOptions="Center" />
+                </Grid>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateToRemindersCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <!-- Weather Card -->
+            <Border StrokeShape="RoundRectangle 12"
+                   Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                   BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                   Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0"
+                           StrokeShape="RoundRectangle 12"
+                           Stroke="Transparent"
+                           BackgroundColor="#FF9800"
+                           WidthRequest="56"
+                           HeightRequest="56"
+                           Padding="12">
+                        <mi:MauiIcon Icon="{mi:Material WbSunny}"
+                                    IconColor="White"
+                                    IconSize="32"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                    </Border>
+                    
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                        <Label Text="Weather"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                        <Label Text="Check weather forecast"
+                              FontSize="14"
+                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                    </VerticalStackLayout>
+                    
+                    <mi:MauiIcon Grid.Column="2"
+                                Icon="{mi:Material ChevronRight}"
+                                IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                IconSize="24"
+                                VerticalOptions="Center" />
+                </Grid>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateToWeatherCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <!-- News Card -->
+            <Border StrokeShape="RoundRectangle 12"
+                   Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                   BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                   Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0"
+                           StrokeShape="RoundRectangle 12"
+                           Stroke="Transparent"
+                           BackgroundColor="#F44336"
+                           WidthRequest="56"
+                           HeightRequest="56"
+                           Padding="12">
+                        <mi:MauiIcon Icon="{mi:Material Newspaper}"
+                                    IconColor="White"
+                                    IconSize="32"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                    </Border>
+                    
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                        <Label Text="News"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                        <Label Text="Read latest news"
+                              FontSize="14"
+                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                    </VerticalStackLayout>
+                    
+                    <mi:MauiIcon Grid.Column="2"
+                                Icon="{mi:Material ChevronRight}"
+                                IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                IconSize="24"
+                                VerticalOptions="Center" />
+                </Grid>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateToNewsCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <!-- FlashCard Card -->
+            <Border StrokeShape="RoundRectangle 12"
+                   Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                   BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                   Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0"
+                           StrokeShape="RoundRectangle 12"
+                           Stroke="Transparent"
+                           BackgroundColor="#4CAF50"
+                           WidthRequest="56"
+                           HeightRequest="56"
+                           Padding="12">
+                        <mi:MauiIcon Icon="{mi:Material School}"
+                                    IconColor="White"
+                                    IconSize="32"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                        <Label Text="Learn English"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                        <Label Text="Study with flashcards"
+                              FontSize="14"
+                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                    </VerticalStackLayout>
+
+                    <mi:MauiIcon Grid.Column="2"
+                                Icon="{mi:Material ChevronRight}"
+                                IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                IconSize="24"
+                                VerticalOptions="Center" />
+                </Grid>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateToFlashCardCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <!-- AI Chat Card (Requires Login) -->
+            <Border StrokeShape="RoundRectangle 12"
+                   Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                   BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                   Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0"
+                           StrokeShape="RoundRectangle 12"
+                           Stroke="Transparent"
+                           BackgroundColor="#00BCD4"
+                           WidthRequest="56"
+                           HeightRequest="56"
+                           Padding="12">
+                        <mi:MauiIcon Icon="{mi:Material SmartToy}"
+                                    IconColor="White"
+                                    IconSize="32"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                        <Label Text="AI Assistant"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                        <Label Text="Chat with AI helper (Login required)"
+                              FontSize="14"
+                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                    </VerticalStackLayout>
+
+                    <mi:MauiIcon Grid.Column="2"
+                                Icon="{mi:Material ChevronRight}"
+                                IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                IconSize="24"
+                                VerticalOptions="Center" />
+                </Grid>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenChatCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <!-- Cryptocurrency Card -->
+            <Border StrokeShape="RoundRectangle 12"
+                   Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                   BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                   Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0"
+                           StrokeShape="RoundRectangle 12"
+                           Stroke="Transparent"
+                           BackgroundColor="#FFC107"
+                           WidthRequest="56"
+                           HeightRequest="56"
+                           Padding="12">
+                        <mi:MauiIcon Icon="{mi:Material CurrencyBitcoin}"
+                                    IconColor="White"
+                                    IconSize="32"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                        <Label Text="Cryptocurrency"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                        <Label Text="Track crypto prices and markets"
+                              FontSize="14"
+                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                    </VerticalStackLayout>
+
+                    <mi:MauiIcon Grid.Column="2"
+                                Icon="{mi:Material ChevronRight}"
+                                IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                IconSize="24"
+                                VerticalOptions="Center" />
+                </Grid>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateToCryptoCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <!-- Sudoku Game Card -->
+            <Border StrokeShape="RoundRectangle 12"
+                   Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                   BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                   Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border Grid.Column="0"
+                           StrokeShape="RoundRectangle 12"
+                           Stroke="Transparent"
+                           BackgroundColor="#673AB7"
+                           WidthRequest="56"
+                           HeightRequest="56"
+                           Padding="12">
+                        <mi:MauiIcon Icon="{mi:Material GridOn}"
+                                    IconColor="White"
+                                    IconSize="32"
+                                    HorizontalOptions="Center"
+                                    VerticalOptions="Center" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                        <Label Text="Sudoku Game"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                        <Label Text="Challenge your mind with puzzles"
+                              FontSize="14"
+                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                    </VerticalStackLayout>
+
+                    <mi:MauiIcon Grid.Column="2"
+                                Icon="{mi:Material ChevronRight}"
+                                IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                IconSize="24"
+                                VerticalOptions="Center" />
+                </Grid>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NavigateToSudokuCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

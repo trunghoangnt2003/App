@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             xmlns:models="clr-namespace:ContactsApp.Models"
+             x:Class="ContactsApp.Views.NewsListPage"
+             x:DataType="vm:NewsListViewModel"
+             Title="News"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                 Command="{Binding RefreshNewsCommand}"
+                 RefreshColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}">
+        <Grid RowDefinitions="*,Auto">
+            
+            <!-- News List -->
+            <CollectionView Grid.Row="0"
+                           ItemsSource="{Binding Articles}"
+                           SelectionMode="None"
+                           RemainingItemsThreshold="3"
+                           RemainingItemsThresholdReachedCommand="{Binding LoadMoreNewsCommand}">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center"
+                                        HorizontalOptions="Center"
+                                        Spacing="16"
+                                        Padding="32">
+                        <mi:MauiIcon Icon="{mi:Material Newspaper}"
+                                    IconSize="80"
+                                    IconColor="{AppThemeBinding Light={Color #BDBDBD}, Dark={Color #616161}}" />
+                        <Label Text="No news available"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                        <Label Text="Pull down to refresh"
+                               FontSize="14"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:NewsArticleDto">
+                        <Border Margin="12,8"
+                               StrokeShape="RoundRectangle 12"
+                               Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                               StrokeThickness="1"
+                               BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}">
+                            <Grid RowDefinitions="200,Auto" ColumnDefinitions="*">
+                                <!-- Image with fallback -->
+                                <Border Grid.Row="0"
+                                       StrokeShape="RoundRectangle 12,12,0,0"
+                                       Stroke="Transparent"
+                                       BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #1f1f1f}}">
+                                    <Grid>
+                                        <!-- Try to load image, falls back to placeholder on error -->
+                                        <Image Aspect="AspectFill"
+                                              HeightRequest="200">
+                                            <Image.Source>
+                                                <UriImageSource Uri="{Binding UrlToImage}" 
+                                                              CacheValidity="7"
+                                                              CachingEnabled="True" />
+                                            </Image.Source>
+                                        </Image>
+
+                                        <!-- Overlay when no image -->
+                                        <VerticalStackLayout VerticalOptions="Center"
+                                                           HorizontalOptions="Center"
+                                                           Spacing="8"
+                                                           IsVisible="{Binding UrlToImage, Converter={StaticResource StringNullOrEmptyToBoolConverter}}">
+                                            <mi:MauiIcon Icon="{mi:Material Newspaper}"
+                                                        IconSize="48"
+                                                        IconColor="{AppThemeBinding Light={Color #BDBDBD}, Dark={Color #666}}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Content -->
+                                <VerticalStackLayout Grid.Row="1"
+                                                    Padding="12"
+                                                    Spacing="8">
+                                    <!-- Title -->
+                                    <Label Text="{Binding Title}"
+                                          FontSize="16"
+                                          FontAttributes="Bold"
+                                          TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                          LineBreakMode="WordWrap"
+                                          MaxLines="2" />
+
+                                    <!-- Source & Time -->
+                                    <HorizontalStackLayout Spacing="8">
+                                        <mi:MauiIcon Icon="{mi:Material Article}"
+                                                    IconSize="14"
+                                                    IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                                    VerticalOptions="Center" />
+                                        <Label Text="{Binding SourceName}"
+                                              FontSize="12"
+                                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                              VerticalOptions="Center" />
+                                        <Label Text="•"
+                                              FontSize="12"
+                                              TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}"
+                                              VerticalOptions="Center" />
+                                        <Label Text="{Binding PublishedDate}"
+                                              FontSize="12"
+                                              TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}"
+                                              VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+
+                                    <!-- Author -->
+                                    <HorizontalStackLayout Spacing="8"
+                                                          IsVisible="{Binding Author, Converter={StaticResource NotNullToBoolConverter}}">
+                                        <mi:MauiIcon Icon="{mi:Material Person}"
+                                                    IconSize="14"
+                                                    IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                                    VerticalOptions="Center" />
+                                        <Label Text="{Binding Author}"
+                                              FontSize="12"
+                                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                              VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
+
+                                <!-- Tap Gesture -->
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:NewsListViewModel}}, Path=SelectArticleCommand}"
+                                                         CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <!-- Footer: Loading More Indicator -->
+                <CollectionView.Footer>
+                    <VerticalStackLayout Padding="16" Spacing="8" IsVisible="{Binding IsLoadingMore}">
+                        <ActivityIndicator IsRunning="{Binding IsLoadingMore}"
+                                         Color="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                         WidthRequest="30"
+                                         HeightRequest="30"
+                                         HorizontalOptions="Center" />
+                        <Label Text="Loading more news..."
+                              FontSize="12"
+                              TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}"
+                              HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.Footer>
+            </CollectionView>
+
+            <!-- Loading Indicator -->
+            <VerticalStackLayout Grid.Row="0"
+                                IsVisible="{Binding IsLoadingNews}"
+                                VerticalOptions="Center"
+                                HorizontalOptions="Center"
+                                Spacing="16">
+                <ActivityIndicator IsRunning="True"
+                                 Color="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                 WidthRequest="40"
+                                 HeightRequest="40" />
+                <Label Text="Loading news..."
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+            </VerticalStackLayout>
+
+        </Grid>
+    </RefreshView>
+</ContentPage>

@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             xmlns:models="clr-namespace:ContactsApp.Models"
+             x:Class="ContactsApp.Views.ChatPage"
+             x:DataType="vm:ChatViewModel"
+             Title="AI Assistant"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+	<ContentPage.ToolbarItems>
+		<ToolbarItem Text="Clear All"
+					 Command="{Binding ClearHistoryCommand}" />
+	</ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Chat Messages -->
+        <CollectionView Grid.Row="0"
+                       ItemsSource="{Binding Messages}"
+                       Margin="8">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <Grid Margin="0,4">
+                        <!-- User Message (Right aligned) -->
+                        <Border IsVisible="{Binding IsFromUser}"
+                               HorizontalOptions="End"
+                               MaximumWidthRequest="300"
+                               StrokeShape="RoundRectangle 12,12,0,12"
+                               Stroke="Transparent"
+                               BackgroundColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+                               Padding="12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Message}"
+                                      TextColor="White"
+                                      FontSize="14"
+                                      LineBreakMode="WordWrap" />
+                                <Label Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
+                                      TextColor="#E3F2FD"
+                                      FontSize="10"
+                                      HorizontalTextAlignment="End" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- AI Message (Left aligned) -->
+                        <Border IsVisible="{Binding IsFromUser, Converter={StaticResource InvertedBoolConverter}}"
+                               HorizontalOptions="Start"
+                               MaximumWidthRequest="300"
+                               StrokeShape="RoundRectangle 12,12,12,0"
+                               Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                               StrokeThickness="1"
+                               BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}"
+                               Padding="12">
+                            <VerticalStackLayout Spacing="4">
+                                <HorizontalStackLayout Spacing="8">
+                                    <mi:MauiIcon Icon="{mi:Material SmartToy}"
+                                                IconSize="16"
+                                                IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}" />
+                                    <Label Text="AI Assistant"
+                                          FontSize="12"
+                                          FontAttributes="Bold"
+                                          TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Message}"
+                                      TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                      FontSize="14"
+                                      LineBreakMode="WordWrap" />
+                                <Label Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
+                                      TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                      FontSize="10" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Empty State -->
+        <VerticalStackLayout Grid.Row="0"
+                            IsVisible="{Binding Messages.Count, Converter={StaticResource IsZeroConverter}}"
+                            VerticalOptions="Center"
+                            HorizontalOptions="Center"
+                            Spacing="16"
+                            Padding="32">
+            <mi:MauiIcon Icon="{mi:Material Chat}"
+                        IconSize="80"
+                        IconColor="{AppThemeBinding Light={Color #BDBDBD}, Dark={Color #616161}}" />
+            <Label Text="Start a conversation"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+            <Label Text="Ask me anything about your contacts, reminders, or general questions!"
+                   FontSize="14"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}"
+                   LineBreakMode="WordWrap" />
+        </VerticalStackLayout>
+
+        <!-- Input Area -->
+        <Border Grid.Row="1"
+               Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+               BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+               Padding="12">
+            <Grid ColumnDefinitions="*,Auto">
+                <Border Grid.Column="0"
+                       StrokeShape="RoundRectangle 20"
+                       Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                       StrokeThickness="1"
+                       BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #1f1f1f}}"
+                       Padding="12,8">
+                    <Entry Text="{Binding MessageText}"
+                          Placeholder="Type your message..."
+                          PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                          TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                          FontSize="14"
+                          ReturnType="Send"
+                          ReturnCommand="{Binding SendMessageCommand}"
+                          IsEnabled="{Binding IsSending, Converter={StaticResource InvertedBoolConverter}}" />
+                </Border>
+
+                <Border Grid.Column="1"
+                       StrokeShape="RoundRectangle 20"
+                       Stroke="Transparent"
+                       BackgroundColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+                       WidthRequest="40"
+                       HeightRequest="40"
+                       Margin="8,0,0,0">
+                    <mi:MauiIcon Icon="{mi:Material Send}"
+                                IconSize="20"
+                                IconColor="White"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center"
+                                IsVisible="{Binding IsSending, Converter={StaticResource InvertedBoolConverter}}" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SendMessageCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+
+                <ActivityIndicator Grid.Column="1"
+                                 IsRunning="{Binding IsSending}"
+                                 IsVisible="{Binding IsSending}"
+                                 Color="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                 WidthRequest="20"
+                                 HeightRequest="20"
+                                 Margin="18,0,0,0" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

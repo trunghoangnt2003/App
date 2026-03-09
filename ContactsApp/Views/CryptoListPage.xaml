@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             xmlns:models="clr-namespace:ContactsApp.Models"
+             x:Class="ContactsApp.Views.CryptoListPage"
+             x:DataType="vm:CryptoListViewModel"
+             Title="Cryptocurrency"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        
+        <!-- Search Bar -->
+        <Border Grid.Row="0"
+               Margin="12,12,12,0"
+               StrokeShape="RoundRectangle 25"
+               Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+               BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}"
+               Padding="16,8">
+            <Grid ColumnDefinitions="*,Auto">
+                <Entry Grid.Column="0"
+                      Text="{Binding SearchText}"
+                      Placeholder="Search cryptocurrency..."
+                      BackgroundColor="Transparent"
+                      TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                      PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                      ReturnCommand="{Binding SearchCommand}"
+                      VerticalOptions="Center" />
+                <mi:MauiIcon Grid.Column="1"
+                            Icon="{mi:Material Search}"
+                            IconSize="24"
+                            IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                            VerticalOptions="Center">
+                    <mi:MauiIcon.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SearchCommand}" />
+                    </mi:MauiIcon.GestureRecognizers>
+                </mi:MauiIcon>
+            </Grid>
+        </Border>
+
+        <!-- Sort Options -->
+        <HorizontalStackLayout Grid.Row="1"
+                              Padding="12,8"
+                              Spacing="8">
+            <Label Text="Sort by:"
+                  FontSize="14"
+                  TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                  VerticalOptions="Center" />
+
+            <Border StrokeShape="RoundRectangle 16"
+                   Stroke="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                   BackgroundColor="{Binding SortBy, Converter={StaticResource SortByToBackgroundConverter}, ConverterParameter=market_cap}"
+                   Padding="12,6">
+                <Label Text="Market Cap"
+                      FontSize="12"
+                      TextColor="{Binding SortBy, Converter={StaticResource SortByToTextColorConverter}, ConverterParameter=market_cap}" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ChangeSortCommand}" CommandParameter="market_cap" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 16"
+                   Stroke="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                   BackgroundColor="{Binding SortBy, Converter={StaticResource SortByToBackgroundConverter}, ConverterParameter=volume}"
+                   Padding="12,6">
+                <Label Text="Volume"
+                      FontSize="12"
+                      TextColor="{Binding SortBy, Converter={StaticResource SortByToTextColorConverter}, ConverterParameter=volume}" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ChangeSortCommand}" CommandParameter="volume" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 16"
+                   Stroke="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                   BackgroundColor="{Binding SortBy, Converter={StaticResource SortByToBackgroundConverter}, ConverterParameter=percent_change}"
+                   Padding="12,6">
+                <Label Text="% Change"
+                      FontSize="12"
+                      TextColor="{Binding SortBy, Converter={StaticResource SortByToTextColorConverter}, ConverterParameter=percent_change}" />
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ChangeSortCommand}" CommandParameter="percent_change" />
+                </Border.GestureRecognizers>
+            </Border>
+        </HorizontalStackLayout>
+
+        <!-- Cryptocurrency List -->
+        <RefreshView Grid.Row="2"
+                    IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                    Command="{Binding RefreshCommand}"
+                    RefreshColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}">
+            <CollectionView ItemsSource="{Binding FilteredCryptocurrencies}"
+                          SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center"
+                                        HorizontalOptions="Center"
+                                        Spacing="16"
+                                        Padding="32">
+                        <mi:MauiIcon Icon="{mi:Material CurrencyBitcoin}"
+                                    IconSize="80"
+                                    IconColor="{AppThemeBinding Light={Color #BDBDBD}, Dark={Color #616161}}" />
+                        <Label Text="{Binding SearchText, StringFormat='No results for &quot;{0}&quot;'}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                               IsVisible="{Binding SearchText, Converter={StaticResource StringNotNullOrEmptyToBoolConverter}}" />
+                        <Label Text="No cryptocurrencies available"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                               IsVisible="{Binding SearchText, Converter={StaticResource StringNullOrEmptyToBoolConverter}}" />
+                        <Label Text="Pull down to refresh"
+                               FontSize="14"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:CryptoCurrencyDto">
+                        <Border Margin="12,6"
+                               StrokeShape="RoundRectangle 12"
+                               Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                               BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                               Padding="16">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                
+                                <!-- Rank Badge -->
+                                <Border Grid.Column="0"
+                                       StrokeShape="RoundRectangle 8"
+                                       Stroke="Transparent"
+                                       BackgroundColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+                                       WidthRequest="40"
+                                       HeightRequest="40"
+                                       VerticalOptions="Center">
+                                    <Label Text="{Binding CmcRank}"
+                                          FontSize="14"
+                                          FontAttributes="Bold"
+                                          TextColor="White"
+                                          HorizontalOptions="Center"
+                                          VerticalOptions="Center" />
+                                </Border>
+
+                                <!-- Crypto Info -->
+                                <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding Name}"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                              VerticalOptions="Center" />
+                                        <Label Text="{Binding Symbol}"
+                                              FontSize="12"
+                                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                              VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                    
+                                    <Label Text="{Binding DisplayMarketCap}"
+                                          FontSize="12"
+                                          TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                                </VerticalStackLayout>
+
+                                <!-- Price & Change -->
+                                <VerticalStackLayout Grid.Column="2" Spacing="4" HorizontalOptions="End" VerticalOptions="Center">
+                                    <Label Text="{Binding DisplayPrice}"
+                                          FontSize="16"
+                                          FontAttributes="Bold"
+                                          TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                          HorizontalOptions="End" />
+                                    
+                                    <Border StrokeShape="RoundRectangle 4"
+                                           Stroke="Transparent"
+                                           BackgroundColor="{Binding IsPositiveChange24h, Converter={StaticResource BoolToChangeColorConverter}}"
+                                           Padding="8,4"
+                                           HorizontalOptions="End">
+                                        <Label Text="{Binding DisplayPercentChange24h}"
+                                              FontSize="12"
+                                              FontAttributes="Bold"
+                                              TextColor="White" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CryptoListViewModel}}, Path=SelectCryptoCommand}"
+                                                     CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- Loading Indicator -->
+        <ActivityIndicator Grid.Row="2"
+                         IsRunning="{Binding IsLoading}"
+                         IsVisible="{Binding IsLoading}"
+                         Color="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                         WidthRequest="40"
+                         HeightRequest="40"
+                         HorizontalOptions="Center"
+                         VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

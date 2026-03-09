@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "714309858860",
+    "project_id": "prog-a7471",
+    "storage_bucket": "prog-a7471.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:714309858860:android:6296762b22dbce978b8389",
+        "android_client_info": {
+          "package_name": "com.companyname.contactsapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXCScW4mGk-LXLku4Jh0j2hOxG7iYJe4k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

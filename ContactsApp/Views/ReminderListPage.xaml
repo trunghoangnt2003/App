@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             xmlns:models="clr-namespace:ContactsApp.Models"
+             x:Class="ContactsApp.Views.ReminderListPage"
+             x:DataType="vm:ReminderListViewModel"
+             Title="Reminders"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+        <!-- Header with Date Picker -->
+        <VerticalStackLayout Grid.Row="0" 
+                            Padding="20,20,20,16"
+                            Spacing="12"
+                            BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="{Binding SelectedDateDisplay}"
+                           FontSize="16"
+                           TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                </VerticalStackLayout>
+
+                <!-- Date Picker Button -->
+                <Border Grid.Column="1"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                        StrokeThickness="1"
+                        BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                        Padding="12"
+                        VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="8">
+                        <mi:MauiIcon Icon="{mi:Material CalendarToday}"
+                                    IconSize="20"
+                                    IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                    VerticalOptions="Center" />
+                        <DatePicker Date="{Binding PickerDate}"
+                                   TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                   FontSize="14"
+                                   VerticalOptions="Center"
+                                   DateSelected="OnDateSelected" />
+                    </HorizontalStackLayout>
+                </Border>
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- Date Selector ScrollView -->
+        <ScrollView x:Name="DateScrollView"
+                    Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalScrollBarVisibility="Never"
+                    Padding="20,0"
+                    Margin="0,0,0,16"
+                    BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding Dates}"
+                                   Spacing="12">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DateItem">
+                        <Border StrokeShape="RoundRectangle 12"
+                                Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                StrokeThickness="1"
+                                BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolToColorConverter}, ConverterParameter='#2196F3|Transparent'}"
+                                Padding="16,12"
+                                WidthRequest="70">
+                            <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                                <Label Text="{Binding DayOfWeek}"
+                                       FontSize="12"
+                                       TextColor="{Binding IsSelected, Converter={StaticResource BoolToColorConverter}, ConverterParameter='White|#999'}"
+                                       HorizontalTextAlignment="Center" />
+                                <Label Text="{Binding Day}"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       TextColor="{Binding IsSelected, Converter={StaticResource BoolToColorConverter}, ConverterParameter='White|Black'}"
+                                       HorizontalTextAlignment="Center" />
+                                <Border StrokeShape="RoundRectangle 10"
+                                        Stroke="Transparent"
+                                        BackgroundColor="{Binding IsSelected, Converter={StaticResource BoolToColorConverter}, ConverterParameter='White|#2196F3'}"
+                                        Padding="6,2"
+                                        IsVisible="{Binding ReminderCount, Converter={StaticResource IntToVisibilityConverter}}">
+                                    <Label Text="{Binding ReminderCount}"
+                                           FontSize="10"
+                                           FontAttributes="Bold"
+                                           TextColor="{Binding IsSelected, Converter={StaticResource BoolToColorConverter}, ConverterParameter='#2196F3|White'}"
+                                           HorizontalTextAlignment="Center" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ReminderListViewModel}}, Path=SelectDateCommand}"
+                                                     CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Reminders List -->
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout Padding="20,0,20,20" Spacing="0">
+                
+                <!-- Loading Indicator -->
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                 IsVisible="{Binding IsLoading}"
+                                 Color="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                 WidthRequest="40"
+                                 HeightRequest="40"
+                                 HorizontalOptions="Center"
+                                 Margin="0,40" />
+
+                <!-- Empty State -->
+                <VerticalStackLayout Spacing="16"
+                                    Padding="20,60"
+                                    HorizontalOptions="Center"
+                                    IsVisible="{Binding Reminders.Count, Converter={StaticResource IntToBoolConverter}}">
+                    <mi:MauiIcon Icon="{mi:Material NotificationsNone}"
+                                IconSize="64"
+                                IconColor="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                HorizontalOptions="Center" />
+                    <Label Text="No reminders for this date"
+                           FontSize="16"
+                           TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <!-- Reminders Collection -->
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Reminders}"
+                                    Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:ReminderModel">
+                            <Border StrokeShape="RoundRectangle 12"
+                                    Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                    StrokeThickness="1"
+                                    BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                                    Padding="16">
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                                    
+                                    <!-- Time -->
+                                    <Border Grid.Row="0" Grid.Column="0"
+                                            StrokeShape="RoundRectangle 8"
+                                            Stroke="Transparent"
+                                            BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #0D47A1}}"
+                                            Padding="8,4"
+                                            HorizontalOptions="Start">
+                                        <Label Text="{Binding LocalTimeFormatted}"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}" />
+                                    </Border>
+
+                                    <!-- Delete Button -->
+                                    <Border Grid.Row="0" Grid.Column="1" Grid.RowSpan="2"
+                                            StrokeShape="RoundRectangle 20"
+                                            Stroke="Transparent"
+                                            BackgroundColor="{AppThemeBinding Light={Color #FFEBEE}, Dark={Color #B71C1C}}"
+                                            Padding="12"
+                                            VerticalOptions="Start">
+                                        <mi:MauiIcon Icon="{mi:Material Delete}"
+                                                    IconSize="20"
+                                                    IconColor="{AppThemeBinding Light={Color #F44336}, Dark={Color #FFCDD2}}" />
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ReminderListViewModel}}, Path=DeleteReminderCommand}"
+                                                                CommandParameter="{Binding .}" />
+                                        </Border.GestureRecognizers>
+                                    </Border>
+
+                                    <!-- Title -->
+                                    <Label Grid.Row="1" Grid.Column="0"
+                                           Text="{Binding Title}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                           LineBreakMode="WordWrap" />
+
+                                    <!-- Description -->
+                                    <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                           Text="{Binding Description}"
+                                           FontSize="14"
+                                           TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                           LineBreakMode="WordWrap"
+                                           IsVisible="{Binding Description, Converter={StaticResource NotNullToBoolConverter}}" />
+
+                                    <!-- Contact Info -->
+                                    <HorizontalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                                                          Spacing="8">
+                                        <mi:MauiIcon Icon="{mi:Material Person}"
+                                                    IconSize="16"
+                                                    IconColor="{AppThemeBinding Light={Color #9C27B0}, Dark={Color #CE93D8}}" />
+                                        <Label Text="{Binding ContactName}"
+                                               FontSize="13"
+                                               TextColor="{AppThemeBinding Light={Color #9C27B0}, Dark={Color #CE93D8}}" />
+                                        <Label Text="•"
+                                               FontSize="13"
+                                               TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                                        <Label Text="{Binding ContactPhone}"
+                                               FontSize="13"
+                                               TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                                    </HorizontalStackLayout>
+
+                                </Grid>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ReminderListViewModel}}, Path=ViewReminderDetailCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+    </Grid>
+</ContentPage>

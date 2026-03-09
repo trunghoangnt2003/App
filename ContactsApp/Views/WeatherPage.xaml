@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             x:Class="ContactsApp.Views.WeatherPage"
+             x:DataType="vm:WeatherViewModel"
+             Title="Weather"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Header -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding LocationText}"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                <Label Text="{Binding LastUpdatedText}"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                       IsVisible="{Binding LastUpdatedText, Converter={StaticResource NotNullToBoolConverter}}" />
+            </VerticalStackLayout>
+
+            <!-- Refresh Button -->
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                    StrokeThickness="2"
+                    BackgroundColor="Transparent"
+                    Padding="16,12"
+                    HorizontalOptions="Center">
+                <HorizontalStackLayout Spacing="8">
+                    <mi:MauiIcon Icon="{mi:Material Refresh}"
+                                IconSize="20"
+                                IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                VerticalOptions="Center" />
+                    <Label Text="Refresh Location"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                           VerticalTextAlignment="Center" />
+                </HorizontalStackLayout>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding LoadWeatherCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsRunning="{Binding IsLoadingWeather}"
+                             IsVisible="{Binding IsLoadingWeather}"
+                             Color="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                             WidthRequest="40"
+                             HeightRequest="40"
+                             HorizontalOptions="Center"
+                             Margin="0,20" />
+
+            <!-- Weather Card -->
+            <Border StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                    Padding="20"
+                    IsVisible="{Binding CurrentWeather, Converter={StaticResource NotNullToBoolConverter}}">
+                <VerticalStackLayout Spacing="20">
+
+                    <!-- Temperature Display -->
+                    <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <Label Text="{Binding CurrentWeather.TemperatureDisplay}"
+                               FontSize="64"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding CurrentWeather.Description}"
+                               FontSize="20"
+                               TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                               HorizontalTextAlignment="Center"
+                               TextTransform="Uppercase" />
+                    </VerticalStackLayout>
+
+                    <!-- Weather Details Grid -->
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
+
+                        <!-- Feels Like -->
+                        <Border Grid.Row="0" Grid.Column="0"
+                                StrokeShape="RoundRectangle 12"
+                                Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                StrokeThickness="1"
+                                BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #1f1f1f}}"
+                                Padding="16">
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <mi:MauiIcon Icon="{mi:Material Thermostat}"
+                                                IconSize="20"
+                                                IconColor="{AppThemeBinding Light={Color #FF9800}, Dark={Color #FFB74D}}" />
+                                    <Label Text="Feels Like"
+                                           FontSize="14"
+                                           TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding CurrentWeather.FeelsLikeDisplay}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Humidity -->
+                        <Border Grid.Row="0" Grid.Column="1"
+                                StrokeShape="RoundRectangle 12"
+                                Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                StrokeThickness="1"
+                                BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #1f1f1f}}"
+                                Padding="16">
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <mi:MauiIcon Icon="{mi:Material WaterDrop}"
+                                                IconSize="20"
+                                                IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}" />
+                                    <Label Text="Humidity"
+                                           FontSize="14"
+                                           TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding CurrentWeather.HumidityDisplay}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Wind Speed -->
+                        <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                StrokeShape="RoundRectangle 12"
+                                Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                StrokeThickness="1"
+                                BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #1f1f1f}}"
+                                Padding="16">
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <mi:MauiIcon Icon="{mi:Material Air}"
+                                                IconSize="20"
+                                                IconColor="{AppThemeBinding Light={Color #4CAF50}, Dark={Color #81C784}}" />
+                                    <Label Text="Wind Speed"
+                                           FontSize="14"
+                                           TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding CurrentWeather.WindSpeedDisplay}"
+                                       FontSize="18"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Error Message -->
+            <Frame IsVisible="{Binding HasError}"
+                   CornerRadius="12"
+                   Padding="16"
+                   BackgroundColor="#FFEBEE"
+                   BorderColor="Transparent"
+                   HasShadow="False">
+                <HorizontalStackLayout Spacing="12">
+                    <mi:MauiIcon Icon="{mi:Material Error}"
+                                IconSize="20"
+                                IconColor="#D32F2F"
+                                VerticalOptions="Start" />
+                    <Label Text="{Binding Error}"
+                           TextColor="#B71C1C"
+                           FontSize="14"
+                           LineBreakMode="WordWrap"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             xmlns:chart="clr-namespace:Syncfusion.Maui.Charts;assembly=Syncfusion.Maui.Charts"
+             x:Class="ContactsApp.Views.CryptoDetailPage"
+             x:DataType="vm:CryptoDetailViewModel"
+             Title="{Binding Cryptocurrency.Name}"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <RefreshView IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                 Command="{Binding RefreshCommand}"
+                 RefreshColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}">
+        <ScrollView>
+            <VerticalStackLayout Spacing="16" Padding="16">
+
+                <!-- Header Card -->
+                <Border StrokeShape="RoundRectangle 16"
+                       Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                       BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                       Padding="20">
+                    <VerticalStackLayout Spacing="12">
+                        <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                            <Label Text="{Binding Cryptocurrency.Name}"
+                                  FontSize="28"
+                                  FontAttributes="Bold"
+                                  TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                            <Label Text="{Binding Cryptocurrency.Symbol}"
+                                  FontSize="20"
+                                  TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                  VerticalOptions="End" />
+                        </HorizontalStackLayout>
+
+                        <Label Text="{Binding Cryptocurrency.DisplayPrice}"
+                              FontSize="36"
+                              FontAttributes="Bold"
+                              HorizontalTextAlignment="Center"
+                              TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}" />
+
+                        <Border StrokeShape="RoundRectangle 8"
+                               Stroke="Transparent"
+                               BackgroundColor="{Binding Cryptocurrency.IsPositiveChange24h, Converter={StaticResource BoolToChangeColorConverter}}"
+                               Padding="12,8"
+                               HorizontalOptions="Center">
+                            <Label Text="{Binding Cryptocurrency.DisplayPercentChange24h}"
+                                  FontSize="18"
+                                  FontAttributes="Bold"
+                                  TextColor="White" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Price Chart Card -->
+                <Border StrokeShape="RoundRectangle 16"
+                       Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                       BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                       Padding="20">
+                    <VerticalStackLayout Spacing="16">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <!-- Timeframe Selector -->
+                            <HorizontalStackLayout Grid.Column="1" Spacing="4">
+                                <Border StrokeShape="RoundRectangle 8"
+                                       Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                       BackgroundColor="{Binding SelectedTimeframe, Converter={StaticResource SortByToBackgroundConverter}, ConverterParameter=1m}"
+                                       Padding="8,4">
+                                    <Label Text="1m"
+                                          FontSize="11"
+                                          TextColor="{Binding SelectedTimeframe, Converter={StaticResource SortByToTextColorConverter}, ConverterParameter=1m}" />
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ChangeTimeframeCommand}" CommandParameter="1m" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+
+                                <Border StrokeShape="RoundRectangle 8"
+                                       Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                       BackgroundColor="{Binding SelectedTimeframe, Converter={StaticResource SortByToBackgroundConverter}, ConverterParameter=5m}"
+                                       Padding="8,4">
+                                    <Label Text="5m"
+                                          FontSize="11"
+                                          TextColor="{Binding SelectedTimeframe, Converter={StaticResource SortByToTextColorConverter}, ConverterParameter=5m}" />
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ChangeTimeframeCommand}" CommandParameter="5m" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+
+                                <Border StrokeShape="RoundRectangle 8"
+                                       Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                       BackgroundColor="{Binding SelectedTimeframe, Converter={StaticResource SortByToBackgroundConverter}, ConverterParameter=1h}"
+                                       Padding="8,4">
+                                    <Label Text="1h"
+                                          FontSize="11"
+                                          TextColor="{Binding SelectedTimeframe, Converter={StaticResource SortByToTextColorConverter}, ConverterParameter=1h}" />
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ChangeTimeframeCommand}" CommandParameter="1h" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+
+                                <Border StrokeShape="RoundRectangle 8"
+                                       Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                                       BackgroundColor="{Binding SelectedTimeframe, Converter={StaticResource SortByToBackgroundConverter}, ConverterParameter=1d}"
+                                       Padding="8,4">
+                                    <Label Text="1d"
+                                          FontSize="11"
+                                          TextColor="{Binding SelectedTimeframe, Converter={StaticResource SortByToTextColorConverter}, ConverterParameter=1d}" />
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding ChangeTimeframeCommand}" CommandParameter="1d" />
+                                    </Border.GestureRecognizers>
+                                </Border>
+                            </HorizontalStackLayout>
+                        </Grid>
+
+                        <!-- Syncfusion Chart -->
+                        <chart:SfCartesianChart HeightRequest="300"
+                                               BackgroundColor="Transparent">
+
+                            <!-- X-Axis (Time) -->
+                            <chart:SfCartesianChart.XAxes>
+                                <chart:DateTimeAxis ShowMajorGridLines="False"
+                                                   EdgeLabelsDrawingMode="Shift"
+                                                   LabelRotation="-45"
+                                                   IntervalType="Auto">
+                                    <chart:DateTimeAxis.LabelStyle>
+                                        <chart:ChartAxisLabelStyle TextColor="{AppThemeBinding Light={Color #666666}, Dark={Color #AAAAAA}}"
+                                                                   FontSize="10" />
+                                    </chart:DateTimeAxis.LabelStyle>
+                                    <chart:DateTimeAxis.MajorGridLineStyle>
+                                        <chart:ChartLineStyle StrokeWidth="0" />
+                                    </chart:DateTimeAxis.MajorGridLineStyle>
+                                </chart:DateTimeAxis>
+                            </chart:SfCartesianChart.XAxes>
+
+                            <!-- Y-Axis (Price) -->
+                            <chart:SfCartesianChart.YAxes>
+                                <chart:NumericalAxis ShowMajorGridLines="True"
+                                                    EdgeLabelsDrawingMode="Shift">
+                                    <chart:NumericalAxis.LabelStyle>
+                                        <chart:ChartAxisLabelStyle TextColor="{AppThemeBinding Light={Color #666666}, Dark={Color #AAAAAA}}"
+                                                                   FontSize="10" />
+                                    </chart:NumericalAxis.LabelStyle>
+                                    <chart:NumericalAxis.MajorGridLineStyle>
+                                        <chart:ChartLineStyle Stroke="#E0E0E0"
+                                                            StrokeWidth="1"
+                                                            StrokeDashArray="4,4" />
+                                    </chart:NumericalAxis.MajorGridLineStyle>
+                                </chart:NumericalAxis>
+                            </chart:SfCartesianChart.YAxes>
+
+                            <!-- Candlestick Series for OHLC Data -->
+                            <chart:CandleSeries ItemsSource="{Binding PriceHistory}"
+                                               XBindingPath="Timestamp"
+                                               Open="Open"
+                                               High="High"
+                                               Low="Low"
+                                               Close="Close"
+                                               BearishFill="#F44336"
+                                               BullishFill="#4CAF50"
+                                               EnableTooltip="True"
+                                               EnableAnimation="False">
+                                <chart:CandleSeries.TooltipTemplate>
+                                    <DataTemplate x:DataType="{x:Null}">
+                                        <Border BackgroundColor="#FFFFFF"
+                                               Stroke="#E0E0E0"
+                                               StrokeThickness="1"
+                                               Padding="12,8">
+                                            <VerticalStackLayout Spacing="6">
+                                                <Label Text="{Binding Item.Timestamp, StringFormat='{0:MMM dd, HH:mm}'}"
+                                                      FontSize="11"
+                                                      FontAttributes="Bold"
+                                                      TextColor="#333333" />
+
+                                                <BoxView HeightRequest="1" Color="#E0E0E0" />
+
+                                                <!-- OHLC Data -->
+                                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+                                                    <Label Grid.Row="0" Grid.Column="0" Text="Open:" FontSize="11" TextColor="#666666" />
+                                                    <Label Grid.Row="0" Grid.Column="1" Text="{Binding Item.Open, StringFormat='${0:N2}'}" 
+                                                          FontSize="11" FontAttributes="Bold" TextColor="#2196F3" HorizontalOptions="End" />
+
+                                                    <Label Grid.Row="1" Grid.Column="0" Text="High:" FontSize="11" TextColor="#666666" />
+                                                    <Label Grid.Row="1" Grid.Column="1" Text="{Binding Item.High, StringFormat='${0:N2}'}" 
+                                                          FontSize="11" FontAttributes="Bold" TextColor="#4CAF50" HorizontalOptions="End" />
+
+                                                    <Label Grid.Row="2" Grid.Column="0" Text="Low:" FontSize="11" TextColor="#666666" />
+                                                    <Label Grid.Row="2" Grid.Column="1" Text="{Binding Item.Low, StringFormat='${0:N2}'}" 
+                                                          FontSize="11" FontAttributes="Bold" TextColor="#F44336" HorizontalOptions="End" />
+
+                                                    <Label Grid.Row="3" Grid.Column="0" Text="Close:" FontSize="11" TextColor="#666666" />
+                                                    <Label Grid.Row="3" Grid.Column="1" Text="{Binding Item.Close, StringFormat='${0:N2}'}" 
+                                                          FontSize="11" FontAttributes="Bold" TextColor="#333333" HorizontalOptions="End" />
+                                                </Grid>
+
+                                                <BoxView HeightRequest="1" Color="#E0E0E0" />
+
+                                                <HorizontalStackLayout Spacing="4">
+                                                    <Label Text="Volume:" FontSize="10" TextColor="#666666" />
+                                                    <Label Text="{Binding Item.Volume, StringFormat='{0:N0}'}" 
+                                                          FontSize="10" TextColor="#666666" />
+                                                </HorizontalStackLayout>
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </DataTemplate>
+                                </chart:CandleSeries.TooltipTemplate>
+                            </chart:CandleSeries>
+
+                        </chart:SfCartesianChart>
+                        
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

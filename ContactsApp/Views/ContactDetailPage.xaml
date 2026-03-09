@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:buttons="clr-namespace:Syncfusion.Maui.Buttons;assembly=Syncfusion.Maui.Buttons"
+             x:Class="ContactsApp.Views.ContactDetailPage"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="Auto,*">
+            <Label Grid.Column="1" 
+                   Text="Contact Details"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+        </Grid>
+    </Shell.TitleView>
+
+    <ScrollView>
+        <Grid>
+            <VerticalStackLayout Spacing="0" IsVisible="{Binding Contact, Converter={StaticResource NotNullToBoolConverter}}">
+
+                <!-- Avatar Section -->
+                <VerticalStackLayout Spacing="20" Padding="0,40,0,32" HorizontalOptions="Center">
+                    <!-- Contact Avatar -->
+                    <Border 
+                        StrokeShape="RoundRectangle 75"
+                        Stroke="Transparent"
+                        StrokeThickness="0"
+                        HorizontalOptions="Center"
+                        BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1565C0}}">
+
+                        <Grid WidthRequest="150" HeightRequest="150">
+                            <Label 
+                                Text="{Binding Contact.FirstName, Converter={StaticResource NameLabelConverter}}"
+                                TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                                FontSize="64"
+                                HorizontalTextAlignment="Center"
+                                VerticalTextAlignment="Center"
+                                IsVisible="{Binding Contact.ImageUrl, Converter={StaticResource StringNullOrEmptyToBoolConverter}}" />
+
+                            <Image 
+                                Source="{Binding Contact.ImageUrl, Converter={StaticResource ImagePathConverter}}"
+                                Aspect="AspectFill"
+                                IsVisible="{Binding Contact.ImageUrl, Converter={StaticResource NotNullToBoolConverter}}" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Contact Name -->
+                    <Label 
+                        Text="{Binding Contact.FullName}"
+                        FontSize="26"
+                        FontAttributes="Bold"
+                        TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                        HorizontalTextAlignment="Center" />
+
+                    <!-- Edit Button -->
+                    <Border 
+                        StrokeShape="RoundRectangle 20"
+                        Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                        StrokeThickness="1"
+                        BackgroundColor="Transparent"
+                        Padding="20,10"
+                        HorizontalOptions="Center">
+                        <HorizontalStackLayout Spacing="8">
+                            <mi:MauiIcon 
+                                Icon="{mi:Material Edit}"
+                                IconSize="18"
+                                IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}" />
+                            <Label 
+                                Text="Edit"
+                                FontSize="14"
+                                TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                VerticalTextAlignment="Center" />
+                        </HorizontalStackLayout>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding EditContactCommand}" />
+                        </Border.GestureRecognizers>
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Action Buttons Row -->
+                <Grid ColumnDefinitions="*,*,*,*" 
+                      Padding="32,0"
+                      Margin="0,0,0,40"
+                      ColumnSpacing="20">
+
+                    <!-- Call Button -->
+                    <VerticalStackLayout Grid.Column="0" Spacing="12" HorizontalOptions="Center">
+                        <Border 
+                            StrokeShape="RoundRectangle 32"
+                            BackgroundColor="{AppThemeBinding Light={Color #E8F5E9}, Dark={Color #1B5E20}}"
+                            Padding="22"
+                            HorizontalOptions="Center">
+                            <mi:MauiIcon 
+                                Icon="{mi:Material Call}"
+                                IconSize="28"
+                                IconColor="{AppThemeBinding Light={Color #4CAF50}, Dark={Color #81C784}}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CallContactCommand}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Label 
+                            Text="Call"
+                            FontSize="13"
+                            TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                            HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- Message Button -->
+                    <VerticalStackLayout Grid.Column="1" Spacing="12" HorizontalOptions="Center">
+                        <Border 
+                            StrokeShape="RoundRectangle 32"
+                            BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #0D47A1}}"
+                            Padding="22"
+                            HorizontalOptions="Center">
+                            <mi:MauiIcon 
+                                Icon="{mi:Material Message}"
+                                IconSize="28"
+                                IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SendSmsCommand}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Label 
+                            Text="Message"
+                            FontSize="13"
+                            TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                            HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- Email Button -->
+                    <VerticalStackLayout Grid.Column="2" Spacing="12" HorizontalOptions="Center">
+                        <Border 
+                            StrokeShape="RoundRectangle 32"
+                            BackgroundColor="{AppThemeBinding Light={Color #FFF3E0}, Dark={Color #E65100}}"
+                            Padding="22"
+                            HorizontalOptions="Center">
+                            <mi:MauiIcon 
+                                Icon="{mi:Material Email}"
+                                IconSize="28"
+                                IconColor="{AppThemeBinding Light={Color #FF9800}, Dark={Color #FFB74D}}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                        </Border>
+                        <Label 
+                            Text="Email"
+                            FontSize="13"
+                            TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                            HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- Reminder Button -->
+                    <VerticalStackLayout Grid.Column="3" Spacing="12" HorizontalOptions="Center">
+                        <Border 
+                            StrokeShape="RoundRectangle 32"
+                            BackgroundColor="{AppThemeBinding Light={Color #F3E5F5}, Dark={Color #4A148C}}"
+                            Padding="22"
+                            HorizontalOptions="Center">
+                            <mi:MauiIcon 
+                                Icon="{mi:Material NotificationsActive}"
+                                IconSize="28"
+                                IconColor="{AppThemeBinding Light={Color #9C27B0}, Dark={Color #CE93D8}}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SetReminderCommand}" />
+                            </Border.GestureRecognizers>
+                        </Border>
+                        <Label 
+                            Text="Reminder"
+                            FontSize="13"
+                            TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                            HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- Phone Numbers Section -->
+                <VerticalStackLayout Spacing="0" Padding="0" Margin="0,0,0,1">
+                    <Label 
+                        Text="Phone Numbers"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                        Margin="20,0,20,12"
+                        TextTransform="Uppercase" />
+
+                    <Grid Padding="20,16" 
+                          ColumnDefinitions="*,Auto"
+                          BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+                        <VerticalStackLayout Grid.Column="0" Spacing="6">
+                            <Label 
+                                Text="{Binding Contact.PhoneNumber}"
+                                FontSize="16"
+                                TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                            <Label 
+                                Text="Mobile"
+                                FontSize="13"
+                                TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                        </VerticalStackLayout>
+                        <mi:MauiIcon 
+                            Grid.Column="1"
+                            Icon="{mi:Material Phone}"
+                            IconSize="22"
+                            IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                            VerticalOptions="Center">
+                            <mi:MauiIcon.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CallContactCommand}" />
+                            </mi:MauiIcon.GestureRecognizers>
+                        </mi:MauiIcon>
+                    </Grid>
+
+                    <BoxView HeightRequest="1" 
+                             BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}"
+                             Margin="20,0" />
+                </VerticalStackLayout>
+
+                <!-- Email Address Section -->
+                <VerticalStackLayout Spacing="0" 
+                                     Padding="0" 
+                                     Margin="0,24,0,1"
+                                     IsVisible="{Binding Contact.Email, Converter={StaticResource NotNullToBoolConverter}}">
+                    <Label 
+                        Text="Email Address"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                        Margin="20,0,20,12"
+                        TextTransform="Uppercase" />
+
+                    <Grid Padding="20,16" 
+                          ColumnDefinitions="*,Auto"
+                          BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+                        <VerticalStackLayout Grid.Column="0" Spacing="6">
+                            <Label 
+                                Text="{Binding Contact.Email}"
+                                FontSize="16"
+                                TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                            <Label 
+                                Text="Personal"
+                                FontSize="13"
+                                TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                        </VerticalStackLayout>
+                        <mi:MauiIcon 
+                            Grid.Column="1"
+                            Icon="{mi:Material Email}"
+                            IconSize="22"
+                            IconColor="{AppThemeBinding Light={Color #FF9800}, Dark={Color #FFB74D}}"
+                            VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" 
+                             BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}"
+                             Margin="20,0" />
+                </VerticalStackLayout>
+
+                <!-- Important Dates Section -->
+                <VerticalStackLayout Spacing="0" 
+                                     Padding="0" 
+                                     Margin="0,24,0,1"
+                                     IsVisible="{Binding Contact.Birthday, Converter={StaticResource NotNullToBoolConverter}}">
+                    <Label 
+                        Text="Important Dates"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                        Margin="20,0,20,12"
+                        TextTransform="Uppercase" />
+
+                    <Grid Padding="20,16" 
+                          ColumnDefinitions="*,Auto"
+                          BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+                        <VerticalStackLayout Grid.Column="0" Spacing="6">
+                            <Label 
+                                Text="Birthday"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                            <Label 
+                                Text="{Binding Contact.Birthday, StringFormat='{0:dd MMMM}'}"
+                                FontSize="13"
+                                TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                        </VerticalStackLayout>
+                        <mi:MauiIcon 
+                            Grid.Column="1"
+                            Icon="{mi:Material Cake}"
+                            IconSize="22"
+                            IconColor="{AppThemeBinding Light={Color #E91E63}, Dark={Color #F48FB1}}"
+                            VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView HeightRequest="1" 
+                             BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}"
+                             Margin="20,0" />
+                </VerticalStackLayout>
+
+                <!-- Delete Button -->
+                <VerticalStackLayout Padding="20" Margin="0,40,0,40">
+                    <Border 
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="Transparent"
+                        BackgroundColor="{AppThemeBinding Light={Color #FFEBEE}, Dark={Color #B71C1C}}"
+                        Padding="0">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="20,14">
+                            <mi:MauiIcon Grid.Column="0"
+                                        Icon="{mi:Material Delete}"
+                                        IconSize="22"
+                                        IconColor="{AppThemeBinding Light={Color #F44336}, Dark={Color #FFCDD2}}"
+                                        VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="Delete Contact"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={Color #F44336}, Dark={Color #FFCDD2}}"
+                                   VerticalTextAlignment="Center" />
+                        </Grid>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding DeleteContactCommand}" />
+                        </Border.GestureRecognizers>
+                    </Border>
+                </VerticalStackLayout>
+
+            </VerticalStackLayout>
+
+            <!-- Error Message -->
+            <Frame 
+                IsVisible="{Binding HasError}"
+                CornerRadius="12"
+                Padding="16"
+                Margin="20,20,20,20"
+                VerticalOptions="Start"
+                BackgroundColor="#FFEBEE"
+                BorderColor="Transparent"
+                HasShadow="False">
+                <HorizontalStackLayout Spacing="12">
+                    <mi:MauiIcon 
+                        Icon="{mi:Material Error}"
+                        IconSize="20"
+                        IconColor="#D32F2F"
+                        VerticalOptions="Start" />
+                    <Label 
+                        Text="{Binding Error}"
+                        TextColor="#B71C1C"
+                        FontSize="14"
+                        LineBreakMode="WordWrap"
+                        VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Frame>
+        </Grid>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             x:Class="ContactsApp.Views.RegisterPage"
+             x:DataType="vm:RegisterViewModel"
+             Title="Create Account"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="24" VerticalOptions="Center">
+
+            <!-- Logo/Icon -->
+            <Border StrokeShape="RoundRectangle 50"
+                    Stroke="Transparent"
+                    BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1565C0}}"
+                    WidthRequest="100"
+                    HeightRequest="100"
+                    HorizontalOptions="Center"
+                    Margin="0,40,0,0">
+                <mi:MauiIcon Icon="{mi:Material PersonAdd}"
+                            IconSize="60"
+                            IconColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+            </Border>
+
+            <!-- Title -->
+            <Label Text="Create Your Account"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="Sign up to backup and sync your contacts"
+                   FontSize="14"
+                   TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                   HorizontalTextAlignment="Center"
+                   LineBreakMode="WordWrap" />
+
+            <!-- Email Field -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Email"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={Color #333}, Dark={Color #CCC}}" />
+                <Border StrokeShape="RoundRectangle 8"
+                        Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                        StrokeThickness="1"
+                        BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                        Padding="12">
+                    <Entry Text="{Binding Email}"
+                           Placeholder="your.email@example.com"
+                           Keyboard="Email"
+                           ReturnType="Next"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                           PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Password Field -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Password"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={Color #333}, Dark={Color #CCC}}" />
+                <Border StrokeShape="RoundRectangle 8"
+                        Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                        StrokeThickness="1"
+                        BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                        Padding="12">
+                    <Entry Text="{Binding Password}"
+                           Placeholder="Enter your password"
+                           IsPassword="True"
+                           ReturnType="Next"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                           PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Confirm Password Field -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Confirm Password"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={Color #333}, Dark={Color #CCC}}" />
+                <Border StrokeShape="RoundRectangle 8"
+                        Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                        StrokeThickness="1"
+                        BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                        Padding="12">
+                    <Entry Text="{Binding ConfirmPassword}"
+                           Placeholder="Re-enter your password"
+                           IsPassword="True"
+                           ReturnType="Done"
+                           ReturnCommand="{Binding RegisterCommand}"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                           PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                </Border>
+                <Label Text="Minimum 6 characters"
+                       FontSize="12"
+                       TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+            </VerticalStackLayout>
+
+            <!-- Error Message -->
+            <Border IsVisible="{Binding HasError}"
+                   StrokeShape="RoundRectangle 8"
+                   Stroke="Transparent"
+                   Padding="12"
+                   BackgroundColor="#FFEBEE">
+                <HorizontalStackLayout Spacing="8">
+                    <mi:MauiIcon Icon="{mi:Material Error}"
+                                IconSize="20"
+                                IconColor="#D32F2F"
+                                VerticalOptions="Start" />
+                    <Label Text="{Binding Error}"
+                           TextColor="#B71C1C"
+                           FontSize="13"
+                           LineBreakMode="WordWrap"
+                           VerticalOptions="Center"
+                           HorizontalOptions="FillAndExpand" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- Create Account Button -->
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="Transparent"
+                    BackgroundColor="{AppThemeBinding Light={Color #4CAF50}, Dark={Color #2E7D32}}"
+                    Padding="0"
+                    Margin="0,8,0,0">
+                <Button Text="Create Account"
+                        Command="{Binding RegisterCommand}"
+                        TextColor="White"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        BackgroundColor="Transparent"
+                        HeightRequest="48" />
+            </Border>
+
+            <!-- Loading Indicator -->
+            <HorizontalStackLayout Spacing="8"
+                                  HorizontalOptions="Center"
+                                  IsVisible="{Binding IsRegistering}">
+                <ActivityIndicator IsRunning="True"
+                                 Color="{AppThemeBinding Light={Color #4CAF50}, Dark={Color #81C784}}"
+                                 WidthRequest="20"
+                                 HeightRequest="20" />
+                <Label Text="Creating account..."
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                       VerticalTextAlignment="Center" />
+            </HorizontalStackLayout>
+
+            <!-- Already Have Account -->
+            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" Margin="0,8,0,0">
+                <Label Text="Already have an account?"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                       VerticalTextAlignment="Center" />
+                <Label Text="Sign In"
+                       FontSize="14"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                       VerticalTextAlignment="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToLoginCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
+
+            <!-- Cancel Button -->
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                    StrokeThickness="1"
+                    BackgroundColor="Transparent"
+                    Padding="0"
+                    Margin="0,8,0,0">
+                <Button Text="Cancel"
+                        Command="{Binding CancelCommand}"
+                        TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                        FontSize="16"
+                        BackgroundColor="Transparent"
+                        HeightRequest="48" />
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

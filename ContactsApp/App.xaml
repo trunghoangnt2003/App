@@ -1,0 +1,45 @@
+﻿<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:ContactsApp"
+             xmlns:converters="clr-namespace:ContactsApp.Converters"
+             x:Class="ContactsApp.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Converters -->
+            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+            <converters:NotNullToBoolConverter x:Key="NotNullToBoolConverter" />
+            <converters:ToDateConverter x:Key="ToDateConverter" />
+            <converters:StringNullOrEmptyToBoolConverter x:Key="StringNullOrEmptyToBoolConverter" />
+            <converters:ImagePathConverter x:Key="ImagePathConverter" />
+            <converters:ImageLabelConverter x:Key="ImageLabelConverter" />
+            <converters:NameLabelConverter x:Key="NameLabelConverter" />
+            <converters:BoolToColorConverter x:Key="BoolToColorConverter" />
+            <converters:IntToVisibilityConverter x:Key="IntToVisibilityConverter" />
+            <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
+            <converters:BoolToSignInOutTextConverter x:Key="BoolToSignInOutTextConverter" />
+            <converters:IsZeroConverter x:Key="IsZeroConverter" />
+            <converters:BoolToChangeColorConverter x:Key="BoolToChangeColorConverter" />
+            <converters:StringNotNullOrEmptyToBoolConverter x:Key="StringNotNullOrEmptyToBoolConverter" />
+            <converters:NullableDoubleNotNullToBoolConverter x:Key="NullableDoubleNotNullToBoolConverter" />
+            <converters:SortByToBackgroundConverter x:Key="SortByToBackgroundConverter" />
+            <converters:SortByToTextColorConverter x:Key="SortByToTextColorConverter" />
+            <converters:SudokuCellValueConverter x:Key="SudokuCellValueConverter" />
+            <converters:SudokuCellBackgroundConverter x:Key="SudokuCellBackgroundConverter" />
+            <converters:SudokuCellTextColorConverter x:Key="SudokuCellTextColorConverter" />
+            <converters:BoolToFontAttributesConverter x:Key="BoolToFontAttributesConverter" />
+            <converters:BoolToNoteModeTextConverter x:Key="BoolToNoteModeTextConverter" />
+
+            <!-- Chart Styles -->
+            <Style x:Key="ChartAxisLabelStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="10" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#666666, Dark=#AAAAAA}" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

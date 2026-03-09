@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             xmlns:models="clr-namespace:ContactsApp.Models"
+             x:Class="ContactsApp.Views.FlashCardPage"
+             x:DataType="vm:FlashCardViewModel"
+             Title="Learn English"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16">
+        
+        <!-- Header with mode toggle -->
+        <Border Grid.Row="0"
+               StrokeShape="RoundRectangle 12"
+               Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+               BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}"
+               Padding="16,12"
+               Margin="0,0,0,16">
+            <Grid ColumnDefinitions="*,Auto,*">
+                <Label Grid.Column="0"
+                      Text="{Binding CurrentIndex, StringFormat='Card {0}'}"
+                      FontSize="14"
+                      TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                      VerticalOptions="Center" />
+                
+                <Button Grid.Column="1"
+                       Text="{Binding IsQuizMode, StringFormat='{0}'}"
+                       Command="{Binding ToggleModeCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+                       TextColor="White"
+                       CornerRadius="20"
+                       Padding="20,8"
+                       FontSize="12">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsQuizMode}" Value="False">
+                            <Setter Property="Text" Value="Study Mode" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsQuizMode}" Value="True">
+                            <Setter Property="Text" Value="Quiz Mode" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                
+                <Label Grid.Column="2"
+                      Text="{Binding TotalCards, StringFormat='/ {0}'}"
+                      FontSize="14"
+                      TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                      HorizontalTextAlignment="End"
+                      VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+            
+            <!-- Study Mode: Flashcard -->
+            <VerticalStackLayout IsVisible="{Binding IsQuizMode, Converter={StaticResource InvertedBoolConverter}}"
+                                Spacing="20"
+                                VerticalOptions="Center">
+                
+                <!-- Flashcard with flip animation -->
+                <Border StrokeShape="RoundRectangle 16"
+                       Stroke="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+                       StrokeThickness="2"
+                       BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                       HeightRequest="400"
+                       Padding="32"
+                       RotationY="{Binding RotationY}">
+                    <Grid>
+                        <!-- Front: English Word -->
+                        <VerticalStackLayout IsVisible="{Binding IsFlipped, Converter={StaticResource InvertedBoolConverter}}"
+                                           VerticalOptions="Center"
+                                           Spacing="20">
+                            <Label Text="{Binding CurrentCard.EnglishWord}"
+                                  FontSize="36"
+                                  FontAttributes="Bold"
+                                  TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                  HorizontalTextAlignment="Center" />
+
+                            <Label Text="{Binding CurrentCard.Phonetic}"
+                                  FontSize="18"
+                                  TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                  HorizontalTextAlignment="Center"
+                                  IsVisible="{Binding CurrentCard.Phonetic, Converter={StaticResource NotNullToBoolConverter}}" />
+
+                            <Label Text="{Binding CurrentCard.Category}"
+                                  FontSize="14"
+                                  TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}"
+                                  HorizontalTextAlignment="Center" />
+
+                            <Label Text="Tap to flip"
+                                  FontSize="14"
+                                  TextColor="{AppThemeBinding Light={Color #BDBDBD}, Dark={Color #666}}"
+                                  HorizontalTextAlignment="Center"
+                                  Margin="0,40,0,0" />
+                        </VerticalStackLayout>
+
+                        <!-- Back: Vietnamese Word -->
+                        <VerticalStackLayout IsVisible="{Binding IsFlipped}"
+                                           VerticalOptions="Center"
+                                           Spacing="20"
+                                           RotationY="180">
+                            <Label Text="{Binding CurrentCard.VietnameseWord}"
+                                  FontSize="36"
+                                  FontAttributes="Bold"
+                                  TextColor="{AppThemeBinding Light={Color #4CAF50}, Dark={Color #81C784}}"
+                                  HorizontalTextAlignment="Center" />
+
+                            <Label Text="{Binding CurrentCard.ExampleSentence}"
+                                  FontSize="16"
+                                  TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                  HorizontalTextAlignment="Center"
+                                  LineBreakMode="WordWrap"
+                                  IsVisible="{Binding CurrentCard.ExampleSentence, Converter={StaticResource NotNullToBoolConverter}}" />
+
+                            <Label Text="{Binding CurrentCard.DifficultyText}"
+                                  FontSize="14"
+                                  TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}"
+                                  HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding FlipCardCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+
+                <!-- Speaker Button -->
+                <Border StrokeShape="RoundRectangle 30"
+                       Stroke="Transparent"
+                       BackgroundColor="{AppThemeBinding Light={Color #FF9800}, Dark={Color #FB8C00}}"
+                       WidthRequest="60"
+                       HeightRequest="60"
+                       HorizontalOptions="Center">
+                    <mi:MauiIcon Icon="{mi:Material VolumeUp}"
+                                IconSize="32"
+                                IconColor="White"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SpeakWordCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Quiz Mode -->
+            <VerticalStackLayout IsVisible="{Binding IsQuizMode}"
+                                Spacing="20"
+                                VerticalOptions="Center"
+                                Padding="20">
+                
+                <!-- Question -->
+                <Border StrokeShape="RoundRectangle 16"
+                       Stroke="{AppThemeBinding Light={Color #9C27B0}, Dark={Color #BA68C8}}"
+                       StrokeThickness="2"
+                       BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                       Padding="32">
+                    <VerticalStackLayout Spacing="16">
+                        <Label Text="Translate to English:"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                              HorizontalTextAlignment="Center" />
+                        
+                        <Label Text="{Binding CurrentCard.VietnameseWord}"
+                              FontSize="32"
+                              FontAttributes="Bold"
+                              TextColor="{AppThemeBinding Light={Color #9C27B0}, Dark={Color #BA68C8}}"
+                              HorizontalTextAlignment="Center" />
+                        
+                        <Label Text="{Binding CurrentCard.ExampleSentence}"
+                              FontSize="14"
+                              TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #777}}"
+                              HorizontalTextAlignment="Center"
+                              LineBreakMode="WordWrap"
+                              IsVisible="{Binding CurrentCard.ExampleSentence, Converter={StaticResource NotNullToBoolConverter}}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Input -->
+                <Border StrokeShape="RoundRectangle 12"
+                       Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                       StrokeThickness="1"
+                       BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #1f1f1f}}"
+                       IsVisible="{Binding ShowResult, Converter={StaticResource InvertedBoolConverter}}">
+                    <Entry Text="{Binding UserAnswer}"
+                          Placeholder="Type the English word..."
+                          PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                          TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                          FontSize="18"
+                          HorizontalTextAlignment="Center"
+                          ReturnType="Done"
+                          ReturnCommand="{Binding CheckAnswerCommand}" />
+                </Border>
+
+                <!-- Check Button -->
+                <Button Text="Check Answer"
+                       Command="{Binding CheckAnswerCommand}"
+                       BackgroundColor="{AppThemeBinding Light={Color #9C27B0}, Dark={Color #BA68C8}}"
+                       TextColor="White"
+                       CornerRadius="12"
+                       Padding="16"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       IsVisible="{Binding ShowResult, Converter={StaticResource InvertedBoolConverter}}" />
+
+                <!-- Result -->
+                <Border StrokeShape="RoundRectangle 12"
+                       Padding="20"
+                       IsVisible="{Binding ShowResult}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsCorrectAnswer}" Value="True">
+                            <Setter Property="BackgroundColor" Value="#4CAF50" />
+                            <Setter Property="Stroke" Value="Transparent" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsCorrectAnswer}" Value="False">
+                            <Setter Property="BackgroundColor" Value="#F44336" />
+                            <Setter Property="Stroke" Value="Transparent" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{Binding ResultMessage}"
+                              FontSize="18"
+                              FontAttributes="Bold"
+                              TextColor="White"
+                              HorizontalTextAlignment="Center" />
+                        
+                        <Button Text="Next Question"
+                               Command="{Binding NextQuestionCommand}"
+                               BackgroundColor="White"
+                               TextColor="{Binding IsCorrectAnswer, Converter={StaticResource BoolToColorConverter}}"
+                               CornerRadius="20"
+                               Padding="16,8" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Navigation Buttons -->
+        <Grid Grid.Row="2"
+             ColumnDefinitions="*,*"
+             ColumnSpacing="12"
+             Margin="0,16,0,0">
+            <Border Grid.Column="0"
+                   StrokeShape="RoundRectangle 12"
+                   Stroke="Transparent"
+                   BackgroundColor="{AppThemeBinding Light={Color #757575}, Dark={Color #616161}}"
+                   Padding="16"
+                   HeightRequest="48">
+                <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+                    <mi:MauiIcon Icon="{mi:Material ChevronLeft}" IconColor="White" IconSize="20" />
+                    <Label Text="Previous" TextColor="White" VerticalOptions="Center" FontSize="14" />
+                </HorizontalStackLayout>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding PreviousCardCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+
+            <Border Grid.Column="1"
+                   StrokeShape="RoundRectangle 12"
+                   Stroke="Transparent"
+                   BackgroundColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+                   Padding="16"
+                   HeightRequest="48">
+                <HorizontalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="8">
+                    <Label Text="Next" TextColor="White" VerticalOptions="Center" FontSize="14" />
+                    <mi:MauiIcon Icon="{mi:Material ChevronRight}" IconColor="White" IconSize="20" />
+                </HorizontalStackLayout>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding NextCardCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>

@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             x:Class="ContactsApp.Views.ReminderEditPage"
+             x:DataType="vm:ReminderEditViewModel"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+
+    <Shell.TitleView>
+        <Grid ColumnDefinitions="Auto,*">
+            <Label Grid.Column="1" 
+                   Text="New Reminder"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   VerticalTextAlignment="Center"
+                   HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+        </Grid>
+    </Shell.TitleView>
+    <ScrollView>
+        <VerticalStackLayout Spacing="0" Padding="0">
+            <Border Margin="16,16,16,0" 
+                   Padding="16"
+                   StrokeShape="RoundRectangle 12"
+                   Stroke="Transparent"
+                   BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Set reminder for"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                    <Label Text="{Binding ContactName}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                    <Label Text="{Binding ContactPhone}"
+                           FontSize="14"
+                           TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="20" Padding="16" Margin="0,16,0,0">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Title *"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                    <Border StrokeShape="RoundRectangle 8"
+                            Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                            StrokeThickness="1"
+                            BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}">
+                        <Entry Text="{Binding Title}"
+                               Placeholder="Enter reminder title"
+                               PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                               TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                               FontSize="16"
+                               Margin="12,8" />
+                    </Border>
+                </VerticalStackLayout>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Description"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                    <Border StrokeShape="RoundRectangle 8"
+                            Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                            StrokeThickness="1"
+                            BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}">
+                        <Editor Text="{Binding Description}"
+                                Placeholder="Enter description (optional)"
+                                PlaceholderColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                FontSize="16"
+                                HeightRequest="100"
+                                Margin="12,8" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Date *"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                    <Border StrokeShape="RoundRectangle 8"
+                            Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                            StrokeThickness="1"
+                            BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}">
+                        <Grid ColumnDefinitions="Auto,*" Padding="12,8">
+                            <mi:MauiIcon Grid.Column="0"
+                                        Icon="{mi:Material CalendarToday}"
+                                        IconSize="20"
+                                        IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                        VerticalOptions="Center"
+                                        Margin="0,0,12,0" />
+                            <DatePicker Grid.Column="1"
+                                       Date="{Binding SelectedDate}"
+                                       MinimumDate="{Binding MinimumDate}"
+                                       MaximumDate="{Binding MaximumDate}"
+                                       TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                       FontSize="16"
+                                       VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Time *"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                    <Border StrokeShape="RoundRectangle 8"
+                            Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                            StrokeThickness="1"
+                            BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}">
+                        <Grid ColumnDefinitions="Auto,*" Padding="12,8">
+                            <mi:MauiIcon Grid.Column="0"
+                                        Icon="{mi:Material AccessTime}"
+                                        IconSize="20"
+                                        IconColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                                        VerticalOptions="Center"
+                                        Margin="0,0,12,0" />
+                            <TimePicker Grid.Column="1"
+                                       Time="{Binding SelectedTime}"
+                                       TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                                       FontSize="16"
+                                       VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+
+                <Frame Padding="12"
+                       CornerRadius="8"
+                       BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #0D47A1}}"
+                       HasShadow="False"
+                       Margin="0,8,0,0">
+                    <HorizontalStackLayout Spacing="12">
+                        <mi:MauiIcon Icon="{mi:Material Info}"
+                                    IconSize="20"
+                                    IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                    VerticalOptions="Start" />
+                        <Label Text="You will receive a notification at the scheduled time"
+                               FontSize="13"
+                               TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color #90CAF9}}"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap"
+                               HorizontalOptions="FillAndExpand" />
+                    </HorizontalStackLayout>
+                </Frame>
+
+            </VerticalStackLayout>
+            <Grid ColumnDefinitions="*,*" 
+                  Padding="16"
+                  ColumnSpacing="12"
+                  Margin="0,16,0,32">
+                
+                <Border Grid.Column="0"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                        StrokeThickness="1"
+                        BackgroundColor="Transparent"
+                        Padding="0,14">
+                    <Label Text="Cancel"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                           HorizontalTextAlignment="Center"
+                           VerticalTextAlignment="Center" />
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CancelCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+                <Border Grid.Column="1"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="Transparent"
+                        BackgroundColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+                        Padding="0,14">
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <mi:MauiIcon Icon="{mi:Material NotificationsActive}"
+                                    IconSize="20"
+                                    IconColor="White"
+                                    VerticalOptions="Center"
+                                    IsVisible="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+                        <Label Text="Schedule"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               VerticalTextAlignment="Center"
+                               IsVisible="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />
+                        <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                         IsVisible="{Binding IsBusy}"
+                                         Color="White"
+                                         WidthRequest="20"
+                                         HeightRequest="20" />
+                    </HorizontalStackLayout>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SaveReminderCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

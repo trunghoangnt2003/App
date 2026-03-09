@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:vm="clr-namespace:ContactsApp.ViewModels"
+             xmlns:controls="clr-namespace:ContactsApp.Controls"
+             x:Class="ContactsApp.Views.ProfilePage"
+             x:DataType="vm:ProfileViewModel"
+             Title="Profile"
+             BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #1f1f1f}}">
+
+    <Grid>
+        <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="24">
+
+            <!-- Profile Header -->
+            <VerticalStackLayout Spacing="16" Padding="0,20,0,0">
+                
+                <!-- Avatar -->
+                <Border StrokeShape="RoundRectangle 60"
+                        Stroke="Transparent"
+                        BackgroundColor="{AppThemeBinding Light={Color #E3F2FD}, Dark={Color #1565C0}}"
+                        WidthRequest="120"
+                        HeightRequest="120"
+                        HorizontalOptions="Center">
+                    <Grid>
+                        <!-- Default Avatar -->
+                        <Label Text="{Binding UserName, Converter={StaticResource NameLabelConverter}}"
+                               TextColor="{AppThemeBinding Light={Color #1976D2}, Dark={Color White}}"
+                               FontSize="48"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               VerticalTextAlignment="Center"
+                               IsVisible="{Binding UserPhoto, Converter={StaticResource StringNullOrEmptyToBoolConverter}}" />
+                        
+                        <!-- User Photo -->
+                        <Image Source="{Binding UserPhoto}"
+                               Aspect="AspectFill"
+                               IsVisible="{Binding UserPhoto, Converter={StaticResource NotNullToBoolConverter}}" />
+                    </Grid>
+                </Border>
+
+                <!-- User Info -->
+                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                    <Label Text="{Binding UserName}"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding UserEmail}"
+                           FontSize="16"
+                           TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                           HorizontalTextAlignment="Center"
+                           IsVisible="{Binding IsAuthenticated}" />
+                </VerticalStackLayout>
+
+                <!-- Sign In/Out Button -->
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                        StrokeThickness="2"
+                        BackgroundColor="Transparent"
+                        Padding="20,12"
+                        HorizontalOptions="Center"
+                        IsVisible="{Binding IsAuthenticated, Converter={StaticResource InvertedBoolConverter}}">
+                    <HorizontalStackLayout Spacing="8">
+                        <mi:MauiIcon Icon="{mi:Material Login}"
+                                    IconSize="20"
+                                    IconColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                    VerticalOptions="Center" />
+                        <Label Text="Sign In with Email"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                               VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SignInCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+                    <controls:CustomButton Text="Test Custom button shake"
+                                           x:Name="MyButton"
+                                           IsAllCaps="True"
+                                           BackgroundColor="{AppThemeBinding Light={Color #DB4437}, Dark={Color #E57373}}"
+                                           TextColor="White"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           Padding="20,12"
+                                           HorizontalOptions="Center"
+                                           IsVisible="{Binding IsAuthenticated, Converter={StaticResource InvertedBoolConverter}}"
+                                           Command="{Binding TestCustomButtonAsynCommand}" />
+                    <Border StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light={Color #F44336}, Dark={Color #EF5350}}"
+                        StrokeThickness="2"
+                        BackgroundColor="Transparent"
+                        Padding="20,12"
+                        HorizontalOptions="Center"
+                        IsVisible="{Binding IsAuthenticated}">
+                    <HorizontalStackLayout Spacing="8">
+                        <mi:MauiIcon Icon="{mi:Material Logout}"
+                                    IconSize="20"
+                                    IconColor="{AppThemeBinding Light={Color #F44336}, Dark={Color #EF5350}}"
+                                    VerticalOptions="Center" />
+                        <Label Text="Sign Out"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={Color #F44336}, Dark={Color #EF5350}}"
+                               VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SignOutCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+
+            </VerticalStackLayout>
+
+            <!-- Sync Section -->
+            <VerticalStackLayout Spacing="16" IsVisible="{Binding IsAuthenticated}">
+                
+                <Label Text="Cloud Sync"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+
+                <!-- Backup Info Card -->
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                        StrokeThickness="1"
+                        BackgroundColor="{AppThemeBinding Light={Color White}, Dark={Color #2d2d2d}}"
+                        Padding="16">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                        
+                        <mi:MauiIcon Grid.Row="0" Grid.Column="0"
+                                    Icon="{mi:Material Cloud}"
+                                    IconSize="40"
+                                    IconColor="{AppThemeBinding Light={Color #4CAF50}, Dark={Color #81C784}}"
+                                    VerticalOptions="Start" />
+
+                        <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="4">
+                            <Label Text="Last Backup"
+                                   FontSize="14"
+                                   TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                            <Label Text="{Binding LastBackupText}"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={Color Black}, Dark={Color White}}" />
+                        </VerticalStackLayout>
+
+                        <BoxView Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                 HeightRequest="1"
+                                 Color="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}" />
+
+                        <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                              ColumnDefinitions="*,*" ColumnSpacing="16">
+                            
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="Contacts in Backup"
+                                       FontSize="12"
+                                       TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                                <Label Text="{Binding BackupCount}"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Contacts on Device"
+                                       FontSize="12"
+                                       TextColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}" />
+                                <Label Text="{Binding TotalContacts}"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={Color #9C27B0}, Dark={Color #CE93D8}}" />
+                            </VerticalStackLayout>
+
+                        </Grid>
+
+                    </Grid>
+                </Border>
+
+                <!-- Backup Button -->
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="Transparent"
+                        BackgroundColor="{AppThemeBinding Light={Color #4CAF50}, Dark={Color #2E7D32}}"
+                        Padding="16">
+                    <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                        <mi:MauiIcon Icon="{mi:Material CloudUpload}"
+                                    IconSize="24"
+                                    IconColor="White"
+                                    VerticalOptions="Center" />
+                        <Label Text="Backup to Cloud"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding BackupContactsCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+
+                <!-- Restore Button -->
+                <Border StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light={Color #FF9800}, Dark={Color #F57C00}}"
+                        StrokeThickness="2"
+                        BackgroundColor="Transparent"
+                        Padding="16">
+                    <HorizontalStackLayout Spacing="12" HorizontalOptions="Center">
+                        <mi:MauiIcon Icon="{mi:Material CloudDownload}"
+                                    IconSize="24"
+                                    IconColor="{AppThemeBinding Light={Color #FF9800}, Dark={Color #FFB74D}}"
+                                    VerticalOptions="Center" />
+                        <Label Text="Restore from Cloud"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={Color #FF9800}, Dark={Color #FFB74D}}"
+                               VerticalTextAlignment="Center" />
+                    </HorizontalStackLayout>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding RestoreContactsCommand}" />
+                    </Border.GestureRecognizers>
+                </Border>
+
+                <!-- Syncing Indicator -->
+                <HorizontalStackLayout Spacing="8"
+                                      HorizontalOptions="Center"
+                                      IsVisible="{Binding IsSyncing}">
+                    <ActivityIndicator IsRunning="True"
+                                     Color="{AppThemeBinding Light={Color #2196F3}, Dark={Color #64B5F6}}"
+                                     WidthRequest="20"
+                                     HeightRequest="20" />
+                    <Label Text="Syncing..."
+                           FontSize="14"
+                           TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                           VerticalTextAlignment="Center" />
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+
+            <!-- Not Signed In Message -->
+            <Border StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light={Color #E0E0E0}, Dark={Color #3d3d3d}}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light={Color #F5F5F5}, Dark={Color #2d2d2d}}"
+                    Padding="20"
+                    IsVisible="{Binding IsAuthenticated, Converter={StaticResource InvertedBoolConverter}}">
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+                    <mi:MauiIcon Icon="{mi:Material CloudOff}"
+                                IconSize="48"
+                                IconColor="{AppThemeBinding Light={Color #999}, Dark={Color #666}}"
+                                HorizontalOptions="Center" />
+                    <Label Text="Sign in to enable cloud sync"
+                           FontSize="16"
+                           TextColor="{AppThemeBinding Light={Color #666}, Dark={Color #AAA}}"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Error Message -->
+            <Frame IsVisible="{Binding HasError}"
+                   CornerRadius="12"
+                   Padding="16"
+                   BackgroundColor="#FFEBEE"
+                   BorderColor="Transparent"
+                   HasShadow="False">
+                <HorizontalStackLayout Spacing="12">
+                    <mi:MauiIcon Icon="{mi:Material Error}"
+                                IconSize="20"
+                                IconColor="#D32F2F"
+                                VerticalOptions="Start" />
+                    <Label Text="{Binding Error}"
+                           TextColor="#B71C1C"
+                           FontSize="14"
+                           LineBreakMode="WordWrap"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+        <!-- Floating Action Button for AI Chat -->
+        <Border IsVisible="{Binding IsAuthenticated}"
+               StrokeShape="RoundRectangle 28"
+               Stroke="Transparent"
+               BackgroundColor="{AppThemeBinding Light={Color #2196F3}, Dark={Color #1976D2}}"
+               WidthRequest="56"
+               HeightRequest="56"
+               HorizontalOptions="End"
+               VerticalOptions="End"
+               Margin="0,0,20,20"
+               Shadow="{Shadow Brush=Black, Offset='0,4', Radius=8, Opacity=0.3}">
+            <mi:MauiIcon Icon="{mi:Material Chat}"
+                        IconSize="28"
+                        IconColor="White"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center" />
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding OpenChatCommand}" />
+            </Border.GestureRecognizers>
+        </Border>
+
+    </Grid>
+</ContentPage>

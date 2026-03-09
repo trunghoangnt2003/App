@@ -1,0 +1,49 @@
+# .NET MAUI
+bin/
+obj/
+.vs/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Configuration files with sensitive data
+appsettings.json
+appsettings.*.json
+.env
+.env.local
+
+# Visual Studio cache/options
+.vs/
+.vscode/
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm/
+[Aa]rm64/
+bld/
+[Bb]in/
+[Oo]bj/
+
+# Platform-specific
+[Pp]latforms/[Aa]ndroid/obj/
+[Pp]latforms/[Aa]ndroid/bin/
+[Pp]latforms/[Ii][Oo][Ss]/obj/
+[Pp]latforms/[Ii][Oo][Ss]/bin/
+
+# NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+
+# Rider
+.idea/
+*.sln.iml
+
+# macOS
+.DS_Store
